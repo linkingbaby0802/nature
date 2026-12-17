@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生物的協調作用 教學動畫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 版面：左邊是動畫舞台與播放控制，右邊是可遮字背誦的重點筆記；窄螢幕時上下堆疊 */
+  --paper:#f1f3ea; --card:#ffffff; --ink:#1b2230; --muted:#5a6475; --line:#d5d9e2;
+  --accent:#586414; --accent-soft:#e8edc8; --memo:#fff4cc;
+  --display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:18px 20px 12px;max-width:1280px;margin:0 auto}
+.eyebrow{font-size:13px;color:var(--muted);letter-spacing:.08em}
+h1{font-family:var(--display);font-size:26px;margin:0;line-height:1.25}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,.k:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+nav button[aria-current="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:18px;padding:0 20px 28px;max-width:1280px;margin:0 auto;align-items:start}
+.stage,.notes{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stagehead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:8px}
+#num{font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.06em}
+h2{font-family:var(--display);font-size:22px;margin:0;text-wrap:balance}
+svg#svg{display:block;width:100%;height:auto;background:#fafbfc;border:1px solid var(--line);border-radius:12px}
+svg text{font-family:var(--body)}
+.cap{min-height:3.2em;margin:10px 2px 8px;font-size:17px;font-weight:500}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;min-width:116px;padding:10px 16px}
+.primary:hover{filter:brightness(1.08)}
+#seek{flex:1 1 160px;accent-color:var(--accent);min-width:120px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;justify-content:center;flex:1 1 200px}
+#steps button{width:30px;height:30px;padding:0;border-radius:50%;font-size:13px;font-variant-numeric:tabular-nums}
+#steps button.seen{background:var(--accent-soft);border-color:var(--accent)}
+#steps button[aria-current="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+#steps li.gap{width:8px}
+#next.ready{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.noteshead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+h3{font-family:var(--display);font-size:19px;margin:0}
+#recite[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#points{margin:12px 0;padding-left:1.2em;display:flex;flex-direction:column;gap:9px}
+.k{font-weight:700;color:var(--accent);border-radius:4px;padding:0 2px}
+.reciting .k{color:transparent;background:var(--accent-soft);border-bottom:2px solid var(--accent);cursor:pointer;user-select:none}
+.reciting .k.open{color:var(--accent);background:none;border-bottom-color:transparent}
+.rhyme{background:var(--memo);border-radius:12px;padding:10px 14px}
+.rhyme span{font-size:12px;font-weight:700;letter-spacing:.1em;color:#7a5a00}
+.rhyme p{margin:2px 0 0;font-family:var(--display);font-size:19px;line-height:1.5}
+.hint{font-size:14px;color:var(--muted);margin:12px 2px 0}
+@media (max-width:860px){main{grid-template-columns:1fr}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="eyebrow">國中自然 1 上・第 4 章</div><h1>生物的協調作用</h1></div>
+  <nav id="units" aria-label="單元"></nav>
+</header>
+<main>
+  <section class="stage" aria-label="動畫">
+    <div class="stagehead"><span id="num"></span><h2 id="title"></h2></div>
+    <svg id="svg" viewBox="0 0 800 450" role="img" aria-labelledby="title">
+      <defs>
+        <marker id="ahR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d43d3d"/></marker>
+        <marker id="ahB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a63c9"/></marker>
+        <marker id="ahK" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56665e"/></marker>
+        <linearGradient id="gcap" gradientUnits="userSpaceOnUse" x1="270" x2="530" y1="0" y2="0"><stop offset="0" stop-color="#e86a5e"/><stop offset="1" stop-color="#7f8fe0"/></linearGradient>
+        <linearGradient id="gcap2" gradientUnits="userSpaceOnUse" x1="40" x2="520" y1="0" y2="0"><stop offset="0" stop-color="#f08a80"/><stop offset="1" stop-color="#a9b4ea"/></linearGradient>
+      </defs>
+      <g id="stat"></g><g id="dyn"></g>
+    </svg>
+    <p class="cap" id="cap" aria-live="polite"></p>
+    <div class="controls">
+      <button id="play" class="primary" type="button">▶ 開始</button>
+      <button id="replay" type="button">↺ 從頭播放</button>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="動畫進度">
+    </div>
+    <div class="nav">
+      <button id="prev" type="button">← 上一階段</button>
+      <ol id="steps" aria-label="階段"></ol>
+      <button id="next" type="button">下一階段 →</button>
+    </div>
+  </section>
+  <aside class="notes" id="notes" aria-label="重點歸納">
+    <div class="noteshead"><h3>重點歸納</h3><button id="recite" type="button" aria-pressed="false">背誦模式：遮住關鍵字</button></div>
+    <ul id="points"></ul>
+    <div class="rhyme"><span>背誦口訣</span><p id="rhyme"></p></div>
+    <p class="hint" id="hint"></p>
+  </aside>
+</main>
+
+<script id="stages">
+/* ---------- 繪圖小工具（只回傳 SVG 字串，不碰 DOM） ---------- */
+const C={ink:'#1b2230',mut:'#56665e',P:'#d43d3d',N:'#2f6fd6',K:'#e08a1e',U:'#2f9e6b',E:'#7a4fc7',line:'#c9ced8',bg:'#fafbfc',cont:'#c9a66b',ocean:'#5b6b7d',mantle:'#e08a4a',asth:'#f0a868',core:'#f2c94c',sea:'#8cc4ee',magma:'#e2452f',lith:'#9a9b78'};
+const LY=['#ead9a8','#c9b07a','#a98b5e','#8c6f4a'];
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const sg=(t,a,b)=>cl((t-a)/(b-a));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const n1=n=>(Math.round(n*10)/10);
+const PI=Math.PI,RAD=PI/180;
+const dot=(x,y,r,fill,o=1,ex='')=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(Math.max(0,r))}" fill="${fill}" opacity="${n1(cl(o)*100)/100}" ${ex}/>`;
+const T=(x,y,s,o={})=>`<text x="${n1(x)}" y="${n1(y)}" text-anchor="${o.a||'middle'}" font-size="${o.z||17}" font-weight="${o.w||500}" fill="${o.f||C.ink}" opacity="${n1(cl(o.o??1)*100)/100}">${s}</text>`;
+const AR=(x1,y1,x2,y2,c='R',w=4,o=1)=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${{R:C.P,B:'#4a63c9',K:C.mut}[c]}" stroke-width="${w}" marker-end="url(#ah${c})" opacity="${o}"/>`;
+const RC=(x,y,w,h,fill,ex='')=>`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0,w))}" height="${n1(Math.max(0,h))}" fill="${fill}" ${ex}/>`;
+const along=(pts,s)=>{for(let i=1;i<pts.length;i++){const[ax,ay]=pts[i-1],[bx,by]=pts[i],d=Math.hypot(bx-ax,by-ay);if(s<=d||i===pts.length-1){const p=d?cl(s/d):0;return[ax+(bx-ax)*p,ay+(by-ay)*p];}s-=d;}};
+const plen=pts=>pts.slice(1).reduce((a,p,i)=>a+Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]),0);
+const PL=(x,y,z=18,o=1)=>T(x,y+z*.35,'＋',{w:700,z,f:C.P,o}),MI=(x,y,z=18,o=1)=>T(x,y+z*.35,'－',{w:700,z,f:C.N,o});
+const W=(d)=>`<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>`;
+const bulb=(x,y,br)=>dot(x,y,24+10*br,'#f6c545',.45*br)+dot(x,y,15,'#fff',1,`stroke="${C.ink}" stroke-width="2.5"`)+dot(x,y,14,'#f6c545',br)+`<path d="M${x-8} ${y-8}L${x+8} ${y+8}M${x+8} ${y-8}L${x-8} ${y+8}" stroke="${C.ink}" stroke-width="1.5"/>`;
+const batH=(x,y)=>RC(x-6,y-4,12,8,C.bg)+`<line x1="${x-6}" y1="${y-15}" x2="${x-6}" y2="${y+15}" stroke="${C.ink}" stroke-width="2.5"/><line x1="${x+6}" y1="${y-8}" x2="${x+6}" y2="${y+8}" stroke="${C.ink}" stroke-width="6"/>`+T(x-17,y-12,'＋',{z:12,f:C.P,w:700})+T(x+18,y-12,'－',{z:12,f:C.N,w:700});
+const batV=(x,y)=>RC(x-4,y-6,8,12,C.bg)+`<line x1="${x-15}" y1="${y-6}" x2="${x+15}" y2="${y-6}" stroke="${C.ink}" stroke-width="2.5"/><line x1="${x-8}" y1="${y+6}" x2="${x+8}" y2="${y+6}" stroke="${C.ink}" stroke-width="6"/>`+T(x-24,y-8,'＋',{z:12,f:C.P,w:700})+T(x-24,y+16,'－',{z:12,f:C.N,w:700});
+const flow=(pts,n,ph,col,r=5)=>{const L=plen(pts);let h='';for(let i=0;i<n;i++){const[x,y]=along(pts,(((ph+i/n)%1)+1)%1*L);h+=dot(x,y,r,col);}return h;};
+const chips=(labs,act)=>labs.map((n,k)=>{const w=760/labs.length,x=20+w*k,a=act===k;return RC(x+4,372,w-8,34,a?C.E:'#fff',`rx="17" stroke="${a?C.E:'#d5d9e2'}" stroke-width="2"`)+T(x+w/2,395,n,{w:700,z:15,f:a?'#fff':k<act?C.ink:C.mut});}).join('');
+const panels=`${[15,280,545].map(x=>`<rect x="${x}" y="50" width="240" height="270" rx="16" fill="#fff" stroke="#d5d9e2"/>`).join('')}`;
+
+
+const rnd=(()=>{const a=[];let s=11;for(let i=0;i<400;i++){s=(s*9301+49297)%233280;a.push(s/233280);}return a;})();
+const UNITS=['神經系統','內分泌系統','生物的感應','給你的話'];
+const S=[];
+const poly=(pts,fill,ex='')=>`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}Z" fill="${fill}" ${ex}/>`;
+const SK='#f6e3d0',BLU='#2f6fd6',RED='#d43d3d',CORD='#e0a020';
+const LN=(pts,c,w,ex='')=>`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const bodyFig=x=>RC(x-46,136,92,170,SK,`rx="28" stroke="${C.ink}" stroke-width="2"`)+RC(x-10,118,20,26,SK)+dot(x,90,38,SK,1,`stroke="${C.ink}" stroke-width="2"`)+`<ellipse cx="${x}" cy="80" rx="28" ry="20" fill="#f3a6b8" stroke="#b5607a" stroke-width="1.5"/>`+LN([[x,100],[x,292]],CORD,7);
+const arm=(x,H)=>LN([[x+44,160],[x+100,230],H],C.ink,22)+LN([[x+44,160],[x+100,230],H],SK,18);
+const seg=(pts,q)=>{const L=plen(pts);return along(pts,cl(q)*L);};
+const vlist=(x,y,w,items,act,title,col)=>T(x+w/2,y-10,title,{w:700,z:14,f:col})+items.map((s,i)=>{const a=i===act,d=i<act;return RC(x,y+i*30,w,25,a?col:'#fff',`rx="12" stroke="${a||d?col:'#d5d9e2'}" stroke-width="1.5"`)+T(x+w/2,y+i*30+17,s,{z:12,w:a?700:500,f:a?'#fff':d?C.ink:C.mut});}).join('');
+
+/* ---------- 1 刺激與反應 ---------- */
+const SEN=[['眼','視覺受器：感受光線'],['耳','聽覺受器：感受聲音'],['鼻','嗅覺受器：感受氣味'],['舌','味覺受器：感受味道'],['皮膚','感受溫度、接觸、壓力']];
+S.push({unit:0,title:'刺激與反應',dur:14,loop:false,svg:
+`${RC(40,56,210,56,'#dde9f7',`rx="14" stroke="${BLU}" stroke-width="2"`)}${T(145,80,'接受刺激',{w:700,z:17})}${T(145,102,'受器',{z:14,f:BLU,w:700})}
+${RC(295,56,210,56,'#f1e6cc',`rx="14" stroke="${CORD}" stroke-width="2"`)}${T(400,80,'協調與控制',{w:700,z:17})}${T(400,102,'神經系統、內分泌系統',{z:13,f:'#8a5a00',w:700})}
+${RC(550,56,210,56,'#fbe0dd',`rx="14" stroke="${RED}" stroke-width="2"`)}${T(655,80,'產生反應',{w:700,z:17})}${T(655,102,'動器',{z:14,f:RED,w:700})}
+<path d="M254 84H288M509 84H543" stroke="${C.mut}" stroke-width="3" marker-end="url(#ahK)"/>
+${T(400,404,'生物要準確接收環境的刺激，協調身體各部位，才能產生適當的反應',{w:700,z:16})}${T(400,432,'接受刺激的構造叫「受器」；產生反應的構造叫「動器」，分為肌肉和腺體',{z:14,f:C.mut})}`,
+caps:[[0,'生物要活下去，得先知道環境發生了什麼事，再做出適當的反應。'],[1,'負責接受刺激的構造叫受器。動物的受器大多在眼、耳、鼻、舌、皮膚這些感覺器官裡。'],[7,'受器接到刺激後，訊息經過神經系統和內分泌系統的傳導與整合。'],[9,'最後傳到動器，產生反應。動器有兩種：肌肉會產生動作，腺體會產生分泌物。']],
+tick(t){let h='';SEN.forEach(([n,d],i)=>{const o=t<.01||t>=13.9?1:sg(t,1+1.1*i,1.6+1.1*i),y=152+44*i;h+=`<g opacity="${o}">`+dot(62,y,17,BLU)+T(62,y+5,n,{w:700,z:n.length>1?11:14,f:'#fff'})+T(88,y+5,d,{a:'start',z:14})+'</g>';});
+ const o1=t<.01||t>=13.9?1:sg(t,9,9.7),o2=t<.01||t>=13.9?1:sg(t,11,11.7);
+ h+=`<g opacity="${o1}">`+RC(550,140,210,74,'#fff',`rx="12" stroke="${RED}" stroke-width="1.5"`)+T(655,166,'肌肉：產生動作',{w:700,z:15})+T(655,192,'例：聽到呼喚，頸部肌肉收縮轉頭',{z:12,f:C.mut})+'</g>';
+ h+=`<g opacity="${o2}">`+RC(550,228,210,74,'#fff',`rx="12" stroke="${RED}" stroke-width="1.5"`)+T(655,254,'腺體：產生分泌物',{w:700,z:15})+T(655,280,'例：覺得熱，汗腺分泌汗液',{z:12,f:C.mut})+'</g>';
+ if(t>=7){const q=(t*.35)%1;h+=dot(lerp(145,655,q),128,7,C.E);}
+ return h;},
+points:['生物體接受刺激的構造稱為<b>受器</b>；動物的受器多分布在眼、耳、鼻、舌、皮膚等<b>感覺器官</b>中。','眼感受<b>光線</b>，耳感受<b>聲音</b>，鼻感受<b>氣味</b>，舌感受<b>味道</b>，皮膚感受<b>溫度、接觸及壓力</b>。','受器接受刺激後，經<b>神經系統</b>與<b>內分泌系統</b>的傳導與整合，再把訊息傳到<b>動器</b>。','動器分為<b>肌肉</b>（產生動作）和<b>腺體</b>（產生分泌物，例如汗腺分泌汗液）。'],
+rhyme:'受器收刺激，神經和內分泌來協調，動器做反應。'});
+
+/* ---------- 2 神經元與神經系統 ---------- */
+S.push({unit:0,title:'神經元與神經系統的組成',dur:14,loop:false,svg:
+`${[[-40,-30],[-46,6],[-34,38],[-8,-46],[-12,46],[20,-42]].map(([a,b])=>LN([[110+a*.6,190+b*.6],[110+a*1.5,190+b*1.5]],'#c9a66b',5)+LN([[110+a*1.5,190+b*1.5],[110+a*1.9-8,190+b*1.9+6]],'#c9a66b',3)).join('')}
+${LN([[140,190],[380,190]],CORD,7)}${LN([[380,190],[404,172]],CORD,4)}${LN([[380,190],[408,190]],CORD,4)}${LN([[380,190],[404,208]],CORD,4)}${dot(110,190,36,'#f7e3c4',1,`stroke="${C.ink}" stroke-width="2"`)}${dot(110,190,13,'#8c74d4')}
+${T(110,262,'細胞本體',{w:700,z:16})}${T(110,284,'含細胞核，維持生長和代謝',{z:12,f:C.mut})}${T(270,160,'神經纖維',{w:700,z:16})}${T(270,226,'細胞向外延伸的突起，用來傳遞訊息',{z:12,f:C.mut})}${T(215,70,'神經元（神經細胞）',{w:700,z:18})}
+<line x1="430" y1="30" x2="430" y2="372" stroke="${C.line}" stroke-dasharray="5 6"/>
+${T(400,406,'神經元是傳遞訊息的基本單位',{w:700,z:16})}${T(400,434,'中樞神經系統（腦、脊髓）負責整合與指揮；周圍神經系統（腦神經、脊神經）負責傳送訊息',{z:13,f:C.mut})}`,
+caps:[[0,'神經系統主要由神經細胞組成，神經細胞又叫神經元。'],[1,'神經元有細胞本體和神經纖維。訊息沿著長長的神經纖維傳遞出去。'],[6,'整個神經系統分成兩部分。腦和脊髓是中樞神經系統，是指揮中心，分別由腦殼和脊柱保護。'],[9.5,'由腦和脊髓發出、分布到全身的神經，是周圍神經系統，負責傳送感覺和運動的訊息。']],
+tick(t){const x=540;let h=dot(lerp(146,380,(t*.45)%1),190,7,C.E);
+ const o2=t<.01||t>=13.9?1:sg(t,9.5,10.3),o1=t<.01||t>=13.9?1:sg(t,6,6.8);
+ h+=`<g opacity="${o2}">`+[[150,80,190],[200,92,255],[262,62,340]].map(([y,dx,y2])=>LN([[x,y],[x-dx,y2]],BLU,3)+LN([[x,y],[x+dx,y2]],BLU,3)).join('')+LN([[x-16,96],[x-34,112]],BLU,3)+LN([[x+16,96],[x+34,112]],BLU,3)+'</g>'+bodyFig(x);
+ h+=`<g opacity="${o1}">`+T(650,96,'中樞神經系統',{a:'start',w:700,z:15,f:RED})+T(650,118,'腦、脊髓',{a:'start',z:14})+T(650,138,'指揮中心',{a:'start',z:12,f:C.mut})+'</g>';
+ h+=`<g opacity="${o2}">`+T(650,214,'周圍神經系統',{a:'start',w:700,z:15,f:BLU})+T(650,236,'12 對腦神經',{a:'start',z:14})+T(650,256,'31 對脊神經',{a:'start',z:14})+T(650,276,'傳送訊息',{a:'start',z:12,f:C.mut})+'</g>';
+ return h;},
+points:['神經系統主要由<b>神經元</b>（神經細胞）組成；神經元是傳遞訊息的<b>基本單位</b>。','神經元包含<b>細胞本體</b>（含細胞核，維持生長及代謝）和<b>神經纖維</b>（傳遞訊息）。','<b>中樞神經系統</b>包括<b>腦</b>和<b>脊髓</b>，分別由腦殼和脊柱保護，是神經系統的指揮中心。','<b>周圍神經系統</b>包括 <b>12</b> 對腦神經和 <b>31</b> 對脊神經，分布到全身，負責傳送感覺與運動的訊息。'],
+rhyme:'中樞是腦和脊髓，周圍是腦神經和脊神經。'});
+
+/* ---------- 3 腦 ---------- */
+const BR=[['大腦','#f3a6b8',['分為左、右兩個半球','主管感覺、運動、語言、記憶、','思考、情感等有意識的行為','右腦控制左半身，左腦控制右半身']],['小腦','#f2b266',['位於大腦後側下方','協調全身的肌肉活動','維持身體平衡','貓、鳥類等動作敏捷的動物特別發達']],['腦幹','#7fc59a',['大腦下方、小腦前方的柱狀構造','人體的生命中樞','控制心搏、呼吸等生命現象','受損可能危及生命']]];
+S.push({unit:0,title:'腦的分工：大腦、小腦、腦幹',dur:15,loop:false,svg:
+`${T(60,60,'← 臉朝這一邊',{a:'start',z:12,f:C.mut})}${T(400,430,'大腦管意識，小腦管平衡，腦幹管生命',{w:700,z:18})}`,
+caps:[[0,'腦是身體活動的指揮總部，可以分成大腦、小腦和腦幹。'],[0.5,'大腦最大，分成左右兩個半球，負責感覺、運動、語言、記憶、思考和情感這些有意識的行為。'],[5,'小腦在大腦的後下方，負責協調全身肌肉，維持身體平衡。'],[9.5,'腦幹是大腦下方的柱狀構造，控制心搏和呼吸，是生命中樞。腦幹往下連接脊髓。']],
+tick(t){const a=t<.01||t>=14?-1:t<5?0:t<9.5?1:2,op=i=>a<0||a===i?1:.3,sw=i=>a===i?4:2;let h='';
+ h+=LN([[272,330],[280,376]],CORD,12)+poly([[232,246],[270,246],[288,336],[256,336]],BR[2][1],`stroke="${C.ink}" stroke-width="${sw(2)}" opacity="${op(2)}"`);
+ h+=`<ellipse cx="338" cy="268" rx="64" ry="42" fill="${BR[1][1]}" stroke="${C.ink}" stroke-width="${sw(1)}" opacity="${op(1)}"/>`+[0,1,2,3].map(k=>`<path d="M${290+k*26} 242q14 26 0 52" fill="none" stroke="#a86a1a" stroke-width="1.5" opacity="${op(1)}"/>`).join('');
+ h+=`<ellipse cx="230" cy="168" rx="152" ry="100" fill="${BR[0][1]}" stroke="${C.ink}" stroke-width="${sw(0)}" opacity="${op(0)}"/>`+[[120,130,60],[200,96,70],[290,120,60],[160,200,80],[270,200,60]].map(([x,y,w])=>`<path d="M${x} ${y}q${w/2} 26 ${w} 0" fill="none" stroke="#b5607a" stroke-width="2" opacity="${op(0)}"/>`).join('');
+ h+=T(230,160,'大腦',{w:700,z:20,o:op(0)})+T(338,274,'小腦',{w:700,z:17,o:op(1)})+T(210,300,'腦幹',{a:'end',w:700,z:17,o:op(2)})+T(300,372,'脊髓',{a:'start',z:14,f:C.mut});
+ const k=a<0?(t>=14?2:0):a;h+=RC(440,90,340,230,'#fff',`rx="14" stroke="${C.ink}" stroke-width="2"`)+RC(440,90,340,50,BR[k][1],'rx="14"')+T(610,123,BR[k][0],{w:700,z:22});
+ BR[k][2].forEach((s,i)=>{h+=T(610,178+34*i,s,{z:15,w:i===1||i===2?700:500});});return h;},
+points:['<b>大腦</b>：分為左、右兩個半球，主管感覺、運動、語言、記憶、思考和情感等<b>有意識</b>的行為。','右腦半球控制<b>左</b>半身的活動，左腦半球控制<b>右</b>半身的活動。','<b>小腦</b>：位於大腦後側下方，負責協調全身<b>肌肉</b>活動，維持身體<b>平衡</b>。','<b>腦幹</b>：大腦下方、小腦前方的柱狀構造，是人體的<b>生命中樞</b>，控制<b>心搏、呼吸</b>等生命現象。','<b>脊髓</b>：在腦幹下方，把頸部以下的訊息傳到腦，並把腦的命令傳出；也可不經大腦直接發出命令。'],
+rhyme:'大腦管意識，小腦管平衡，腦幹管生命。'});
+
+/* ---------- 4 意識行為 ---------- */
+const ST4=['① 受器（眼內）','② 感覺神經元','③ 大腦','④ 脊髓','⑤ 運動神經元','⑥ 動器（手部肌肉）'];
+S.push({unit:0,title:'意識行為的神經傳導途徑',dur:14,loop:false,svg:
+`${T(400,412,'意識行為：由大腦控制的行為',{w:700,z:17})}${T(400,438,'聽旋律哼歌：受器（耳）→ 感覺神經元 → 大腦 → 運動神經元 → 動器（口部及喉部肌肉），不經過脊髓',{z:13,f:C.mut})}`,
+caps:[[0,'打桌球時，從看到球到揮拍，神經訊息是怎麼走的？把這一瞬間放慢來看。'],[1,'球飛過來了。眼睛裡的受器接收到光線的刺激。'],[3,'訊息由感覺神經元（藍色）傳進大腦。'],[4,'大腦判斷之後，發出「揮拍」的命令。'],[5,'命令往下經過脊髓，再由運動神經元（紅色）傳到手部肌肉。'],[9,'肌肉收縮，揮拍！整個過程由大腦控制，叫做意識行為。']],
+tick(t){const x=200,sw=sg(t,9,9.6),H=[x+160+16*sw,196-44*sw],E=[x+30,92],B=[x,80],Cp=[x,170],Sh=[x+44,160],El=[x+100,230];
+ const st=t<1?-1:t<3?0:t<4?1:t<5?2:t<6.5?3:t<9?4:5;let h=bodyFig(x)+arm(x,H)+dot(E[0],E[1],6,'#fff',1,`stroke="${C.ink}" stroke-width="2"`)+dot(E[0]+1,E[1],3,C.ink)+dot(H[0]+14,H[1]-14,18,RED,1,`stroke="${C.ink}" stroke-width="2"`);
+ const bx=t<3?lerp(x+440,x+215,sg(t,1,3)):t<9.4?x+215:x+215+(t-9.4)*260,by=t<9.4?170:170-(t-9.4)*40;if(bx<790)h+=dot(bx,by,9,'#f2b705',1,`stroke="${C.ink}" stroke-width="1.5"`);
+ h+=LN([E,B],BLU,3,'stroke-dasharray="5 4"')+LN([B,Cp,Sh,El,H],RED,3,'stroke-dasharray="5 4" opacity=".7"');
+ let p=null;if(t>=3&&t<4)p=seg([E,B],sg(t,3,4));else if(t>=4&&t<5)p=B;else if(t>=5&&t<6.5)p=seg([B,Cp],sg(t,5,6.5));else if(t>=6.5&&t<9)p=seg([Cp,Sh,El,H],sg(t,6.5,9));
+ if(p)h+=dot(p[0],p[1],9,t<4?BLU:RED,1,'stroke="#fff" stroke-width="2.5"');
+ h+=vlist(540,96,220,ST4,st,'訊息走過的路',C.E);
+ if(st>=0)h+=T(650,300,st<2?'感覺神經元：把訊息傳進中樞':st<4?'中樞神經：大腦、脊髓':'運動神經元：把命令傳到動器',{z:13,f:st<2?BLU:st<4?'#8a5a00':RED,w:700});
+ return h;},
+points:['<b>感覺神經元</b>接收受器的訊息，傳到中樞神經；<b>運動神經元</b>把中樞神經的命令傳到動器。','由<b>大腦</b>控制的行為稱為<b>意識行為</b>。','打桌球：受器（眼）→ 感覺神經元 → <b>大腦</b> → <b>脊髓</b> → 運動神經元 → 動器（手部肌肉）。','聽旋律哼歌：受器（耳）→ 感覺神經元 → <b>大腦</b> → 運動神經元 → 動器（口部及喉部肌肉）。','從受器接受刺激，到動器表現出反應所經過的時間，稱為<b>反應時間</b>。'],
+rhyme:'受器、感覺神經元、大腦、（脊髓）、運動神經元、動器。'});
+
+/* ---------- 5 反射作用 ---------- */
+const A5=['受器（皮膚）','感覺神經元','脊髓','運動神經元','動器（肌肉）'],B5=['受器（皮膚）','感覺神經元','脊髓','大腦','脊髓','運動神經元','動器（肌肉）'];
+S.push({unit:0,title:'反射作用',dur:15,loop:false,svg:
+`${T(400,412,'反射作用：不經大腦，直接由脊髓或腦幹發出命令',{w:700,z:17})}${T(400,438,'反應時間比意識行為短，可以應付緊急狀況；例：眨眼、膝跳反射、縮手、分泌唾液',{z:13,f:C.mut})}`,
+caps:[[0,'手不小心碰到很燙的茶壺，會怎麼樣？'],[1,'皮膚的受器接到「燙」的刺激，訊息由感覺神經元傳到脊髓。'],[3,'脊髓不等大腦，直接發出命令，經運動神經元傳到手臂肌肉。'],[5,'手馬上縮回來。這條路不經過大腦，所以很快，叫做反射作用。'],[6,'同時，訊息也繼續往上傳到大腦，這時才感覺到「痛」。'],[7,'大腦再發出命令，去摸摸被燙到的地方、去沖冷水。這一段是意識行為。']],
+tick(t){const x=190,rt=sg(t,5,5.5),H=[x+160-34*rt,196-30*rt],B=[x,80],Cp=[x,170],Sh=[x+44,160],El=[x+100,230];
+ let h=RC(x+182,176,70,56,'#8a8f9c',`rx="10" stroke="${C.ink}" stroke-width="2"`)+LN([[x+252,196],[x+276,180]],'#8a8f9c',8)+T(x+217,164,'熱茶壺',{z:12,f:RED})+bodyFig(x)+arm(x,H);
+ let p=null,c=BLU;if(t>=1&&t<3)p=seg([[x+160,196],El,Sh,Cp],sg(t,1,3));else if(t>=3&&t<3.5)p=Cp;else if(t>=3.5&&t<5){p=seg([Cp,Sh,El,H],sg(t,3.5,5));c=RED;}
+ if(p)h+=dot(p[0],p[1],9,c,1,'stroke="#fff" stroke-width="2.5"');
+ let p2=null,c2=BLU;if(t>=3.5&&t<6)p2=seg([Cp,B],sg(t,3.5,6));else if(t>=6&&t<6.5)p2=B;else if(t>=6.5&&t<7.5){p2=seg([B,Cp],sg(t,6.5,7.5));c2=RED;}else if(t>=7.5&&t<9.5){p2=seg([Cp,Sh,El,H],sg(t,7.5,9.5));c2=RED;}
+ if(p2)h+=dot(p2[0],p2[1],7,c2,1,'stroke="#fff" stroke-width="2"');
+ if(t>=5&&t<6.5)h+=T(x+150,130,'縮手！',{w:700,z:18,f:RED});if(t>=6)h+=T(x-60,70,'痛！',{w:700,z:20,f:C.E,o:t<10?1:.5});
+ const a=t<1?-1:t<1.3?0:t<3?1:t<3.5?2:t<5?3:4,b=t<3.5?-1:t<6?2:t<6.5?3:t<7.5?4:t<9.5?5:6;
+ h+=vlist(470,70,146,A5,a,'A 反射作用',RED)+vlist(634,70,146,B5,b,'B 意識行為',C.E);
+ if(t>=5)h+=T(543,250,'不經大腦，比較快',{z:13,w:700,f:RED});
+ return h;},
+points:['<b>反射作用</b>：人體接受刺激後，<b>不經大腦</b>意識控制，直接由<b>脊髓</b>或<b>腦幹</b>發出命令，傳到動器產生反應。','路徑：受器 → 感覺神經元 → <b>脊髓（或腦幹）</b> → 運動神經元 → 動器。','反射作用的反應時間比意識行為<b>短</b>，有利於應付<b>緊急狀況</b>，或減少大腦的負擔。','例：眨眼、<b>膝跳反射</b>、手碰到燙的東西立刻縮回、嘗到美食分泌唾液。','反射中樞：肢體的反射在<b>脊髓</b>；眨眼、唾液分泌、瞳孔收縮等在<b>腦幹</b>。','縮手是反射作用；之後感覺到痛、去沖冷水是<b>意識行為</b>。'],
+rhyme:'反射不經大腦，所以快；頸部以上找腦幹，頸部以下找脊髓。'});
+
+/* ---------- 6 反應時間與感覺的限制 ---------- */
+S.push({unit:0,title:'反應時間與感覺器官的限制',dur:15,loop:false,svg:panels+
+`${T(135,346,'接尺：測反應時間',{w:700,z:18})}${T(135,372,'直尺滑落的距離越短',{z:14})}${T(135,394,'反應時間越短、反應越快',{z:14,f:C.U,w:700})}
+${T(400,346,'溫覺',{w:700,z:18})}${T(400,372,'皮膚感覺到的是相對的冷熱',{z:14})}${T(400,394,'不能準確判斷實際溫度',{z:14,f:C.P,w:700})}
+${T(665,346,'視覺暫留與後像',{w:700,z:18})}${T(665,372,'看太久、視覺疲勞：負片後像',{z:14})}${T(665,394,'顏色和原來的不同',{z:14,f:C.P,w:700})}
+${T(400,434,'接尺的傳導途徑：眼內受器 → 感覺神經元 → 大腦 → 脊髓 → 運動神經元 → 手部肌肉',{z:13,f:C.mut})}`,
+caps:[[0,'用三個小實驗，看看人體的反應要花多少時間，以及感覺器官有什麼限制。'],[1,'接尺：看到直尺落下就馬上夾住。尺掉得越短就被夾住，表示反應時間越短。'],[5,'溫覺：右手先泡溫水、左手先泡冰水，3 分鐘後一起放進室溫的水。同一盆水，右手覺得涼，左手卻覺得溫。'],[10,'視覺：盯著紅色方塊看 15 秒再移開，會看到一個顏色不同的影像，叫做負片後像。連續畫面看起來會動，則是靠正片後像。']],
+tick(t){const a=t<.01||t>=15?-1:Math.floor(t/5),op=i=>a<0||a===i?1:.4,tt=i=>t>=15?5:a===i?t-5*i:a>i?5:0;let h='';
+ {const tau=tt(0),f=tau<1.5?0:Math.min(.36,tau-1.5),dy=400*f*f,ct=tau>=1.86;h+=`<g opacity="${op(0)}">`+RC(125,70+dy,22,150,'#f2e2b0',`stroke="${C.ink}" stroke-width="1.5"`)+[0,1,2,3,4,5,6,7].map(k=>`<line x1="125" y1="${n1(220+dy-k*18)}" x2="135" y2="${n1(220+dy-k*18)}" stroke="${C.ink}"/>`).join('')+RC(ct?101:92,212,24,14,SK,`rx="7" stroke="${C.ink}" stroke-width="1.5"`)+RC(ct?147:156,212,24,14,SK,`rx="7" stroke="${C.ink}" stroke-width="1.5"`)+(ct?T(135,290,'夾住了：滑落一小段',{z:13,w:700}):tau>=1.5?T(135,290,'尺落下！',{z:13,f:RED,w:700}):T(135,290,'準備…',{z:13,f:C.mut}))+'</g>';}
+ {const tau=tt(1),m=sg(tau,2.4,3.2),xr=lerp(338,392,m),xl=lerp(462,408,m);h+=`<g opacity="${op(1)}">`+[['A','#f0a58c','35～40℃',310],['B','#c9d6e6','室溫',372],['C','#8cc4ee','10～15℃',434]].map(([n,c,l,x])=>RC(x,206,56,50,c,`rx="6" stroke="${C.ink}" stroke-width="1.5"`)+T(x+28,274,n,{w:700,z:14})+T(x+28,292,l,{z:10,f:C.mut})).join('')+RC(xr-9,176,18,44,'#e0a070',`rx="8" stroke="${C.ink}"`)+RC(xl-9,176,18,44,'#e0a070',`rx="8" stroke="${C.ink}"`)+T(xr-4,150,m>=1?'覺得涼':'右手',{z:12,w:700,f:m>=1?BLU:C.ink,a:'end'})+T(xl+4,150,m>=1?'覺得溫':'左手',{z:12,w:700,f:m>=1?RED:C.ink,a:'start'})+T(400,100,tau<2.4?'先泡 3 分鐘':'一起放進 B 盆',{z:14,w:700})+'</g>';}
+ {const tau=tt(2),on=tau>=.5&&tau<3,af=tau>=3?1-sg(tau,3.6,5)*.7:0;h+=`<g opacity="${op(2)}">`+RC(605,96,120,120,'#fff',`stroke="${C.ink}" stroke-width="2"`)+(on?RC(635,126,60,60,'#e2452f'):'')+(af>0?RC(635,126,60,60,'#7fd9d9',`opacity="${n1(af*.7*100)/100}"`):'')+dot(665,156,2.5,C.ink)+T(665,250,tau<.5?'':on?'盯著中心點看…':'移開後：出現後像',{z:14,w:700})+T(665,290,'卡通動起來：正片後像（顏色相同）',{z:11,f:C.mut})+'</g>';}
+ return h;},
+points:['接尺實驗的神經傳導途徑：眼內受器 → 感覺神經元 → <b>大腦</b> → <b>脊髓</b> → 運動神經元 → 手部肌肉。','直尺滑落的距離越短，表示<b>反應時間</b>越短，反應越快。','皮膚感覺到的是<b>相對</b>的溫度，無法準確判斷實際的水溫。','眼睛看到的影像會暫存形成後像，稱為<b>視覺暫留</b>；後像顏色與原物相同的是<b>正片後像</b>，卡通、動畫就是利用它。','凝視畫面過久，因<b>視覺疲勞</b>而看到顏色不同的影像，稱為<b>負片後像</b>。'],
+rhyme:'皮膚感覺的是相對冷熱；盯太久，會看到顏色不同的後像。'});
+
+/* ---------- 7 內分泌系統 ---------- */
+const GL=[['腦垂腺','生長激素、多種促進激素','內分泌系統的總指揮',[200,84]],['甲狀腺','甲狀腺素','控制細胞代謝及生長',[200,128]],['副甲狀腺','副甲狀腺素','調節血液中鈣的濃度',[214,134]],['腎上腺','腎上腺素','應付緊急狀況',[222,214]],['胰島','胰島素、升糖素','調節血糖濃度',[206,240]],['性腺（睪丸、卵巢）','雄性激素、雌性激素','影響第二性徵的表現',[200,296]]];
+S.push({unit:1,title:'內分泌系統與激素',dur:14,loop:false,svg:
+`${T(400,406,'內分泌腺分泌激素（荷爾蒙），隨血液運送到作用的部位',{w:700,z:16})}${T(400,434,'只要適量就有明顯的影響；分泌過多或過少、過早或過晚，都對個體不利',{z:14,f:C.mut})}`,
+caps:[[0,'除了神經系統，內分泌系統也能協調身體。它靠內分泌腺分泌的激素來傳遞訊息。'],[1,'腦垂腺在腦的下方，分泌生長激素，還能分泌多種促進激素去影響別的腺體，是內分泌系統的總指揮。'],[3,'甲狀腺在喉部氣管兩側，它的背面有副甲狀腺。'],[6,'腎上腺在腎臟上方；胰島散布在胰臟裡。'],[9,'性腺是男性的睪丸和女性的卵巢。'],[11,'這些腺體沒有專用的管道，分泌的激素直接進入血液，被送到全身。']],
+tick(t){const x=200;let h=RC(x-46,136,92,190,SK,`rx="28" stroke="${C.ink}" stroke-width="2"`)+RC(x-10,118,20,26,SK)+dot(x,90,38,SK,1,`stroke="${C.ink}" stroke-width="2"`)+LN([[x-22,150],[x-22,310]],'#f0a0a0',8)+LN([[x+24,150],[x+24,310]],'#f0a0a0',8);
+ if(t>=11||t<.01)for(let k=0;k<8;k++){const q=(t*.3+k/8)%1;h+=dot(k%2?x-22:x+24,lerp(150,310,k%2?q:1-q),3.5,C.E);}
+ const tm=[1,3,4.5,6,7.5,9];GL.forEach(([n,hm,fn,[gx,gy]],i)=>{const o=t<.01||t>=13.9?1:sg(t,tm[i],tm[i]+.7),y=64+52*i;
+  h+=`<g opacity="${o}">`+dot(gx,gy,i===2?4:7,C.K,1,`stroke="${C.ink}" stroke-width="1.5"`)+(i===3?dot(178,214,7,C.K,1,`stroke="${C.ink}" stroke-width="1.5"`):'')+`<line x1="${gx+8}" y1="${gy}" x2="372" y2="${y+18}" stroke="${C.mut}" stroke-dasharray="3 4"/>`+RC(376,y,400,44,'#fff','rx="10" stroke="#d5d9e2"')+T(390,y+19,n,{a:'start',w:700,z:15})+T(766,y+19,hm,{a:'end',z:13,f:C.E,w:700})+T(390,y+37,fn,{a:'start',z:12,f:C.mut})+'</g>';});
+ return h;},
+points:['人體的內分泌系統由多種<b>內分泌腺</b>組成；內分泌腺會分泌<b>激素</b>（又稱荷爾蒙）。','激素隨<b>血液</b>運送到作用部位，調節、控制細胞活動，影響個體生長並維持體內環境穩定。','血液中只需要<b>適量</b>的激素就有明顯影響；分泌過多或過少、過早或過晚都不利。','內分泌腺的分泌物主要由血液運輸；<b>外分泌腺</b>（如汗腺、消化腺）多有特定的運輸管道。','<b>腦垂腺</b>分泌<b>生長激素</b>和多種促進激素，常被稱為內分泌系統的<b>總指揮</b>。'],
+rhyme:'內分泌腺沒有管，激素靠血液送；腦垂腺是總指揮。'});
+
+/* ---------- 8 生長激素、甲狀腺素、腎上腺素 ---------- */
+const man=(x,hh,c)=>dot(x,262-hh-9,9,c)+LN([[x,262-hh],[x,262-hh*.4]],c,8)+LN([[x,262-hh*.4],[x-7,262]],c,5)+LN([[x,262-hh*.4],[x+7,262]],c,5);
+S.push({unit:1,title:'腦垂腺、甲狀腺與腎上腺',dur:15,loop:false,svg:panels+
+`<line x1="40" y1="264" x2="230" y2="264" stroke="${C.ink}" stroke-width="2"/>
+${T(135,346,'腦垂腺：生長激素',{w:700,z:18})}${T(135,372,'成長階段分泌過少：侏儒症',{z:14})}${T(135,394,'成長階段分泌過多：巨人症',{z:14})}
+${T(400,346,'甲狀腺：甲狀腺素',{w:700,z:18})}${T(400,372,'控制細胞的代謝，調節生長',{z:14})}${T(400,394,'缺碘會使甲狀腺腫脹（大脖子症）',{z:13,f:C.mut})}
+${T(665,346,'腎上腺：腎上腺素',{w:700,z:18})}${T(665,372,'運動、壓力、緊急狀況時分泌',{z:14})}${T(665,394,'提供細胞更多氧氣、養分和能量',{z:13,f:C.mut})}
+${T(400,434,'副甲狀腺素：調節血液中鈣的濃度，影響骨骼生長與肌肉收縮；分泌不足時肌肉容易痙攣',{z:13,f:C.mut})}`,
+caps:[[0,'來看幾種激素分泌得太多或太少，會發生什麼事。'],[1,'生長激素控制生長發育。在成長階段分泌太少會造成侏儒症，分泌太多會造成巨人症。'],[5,'甲狀腺素控制細胞的代謝。分泌太多，代謝太快，人會消瘦、容易緊張煩躁；幼年時分泌不足，會生長遲緩、影響智力。'],[10,'遇到緊急狀況，腎上腺分泌腎上腺素：心跳加速、呼吸加快加深、血壓上升、血糖升高，讓身體準備好應付。']],
+tick(t){const a=t<.01||t>=15?-1:Math.floor(t/5),op=i=>a<0||a===i?1:.4,tt=i=>t>=15?5:a===i?t-5*i:a>i?5:0;let h='';
+ {const g=sg(tt(0),.8,4.2);h+=`<g opacity="${op(0)}">`+man(75,50+18*g,C.N)+man(135,50+70*g,C.U)+man(195,50+125*g,C.P)+T(75,284,'過少',{z:13,w:700})+T(135,284,'適量',{z:13,w:700})+T(195,284,'過多',{z:13,w:700})+'</g>';}
+ {const tau=tt(1),v=tau<1?0:tau<3?sg(tau,1,2):tau<3.5?1-2*sg(tau,3,3.5):-1,ang=-90+70*v,nx=400+70*Math.cos(ang*RAD),ny=215+70*Math.sin(ang*RAD);
+  h+=`<g opacity="${op(1)}"><path d="M320 215A80 80 0 0 1 480 215" fill="none" stroke="#d5d9e2" stroke-width="16"/><path d="M320 215A80 80 0 0 1 347 158" fill="none" stroke="${BLU}" stroke-width="16"/><path d="M453 158A80 80 0 0 1 480 215" fill="none" stroke="${RED}" stroke-width="16"/>`+LN([[400,215],[nx,ny]],C.ink,5)+dot(400,215,8,C.ink)+T(318,240,'不足',{z:13,w:700,f:BLU})+T(482,240,'過多',{z:13,w:700,f:RED})+T(400,110,'代謝的快慢',{z:13,f:C.mut})+T(400,280,v>.6?'代謝太快：消瘦、緊張、煩躁':v<-.6?'幼年不足：生長遲緩、影響智力':'適量：代謝正常',{z:13,w:700,f:v>.6?RED:v<-.6?BLU:C.ink})+T(400,300,v>.6?'（甲狀腺亢進）':'',{z:12,f:C.mut})+'</g>';}
+ {const tau=tt(2),e=sg(tau,1.2,2.4),f=1.2+2.2*e,s=1+.14*Math.max(0,Math.sin(2*PI*f*tau));
+  h+=`<g opacity="${op(2)}"><g transform="translate(610 170) scale(${n1(s*100)/100})"><path d="M0 22C-44 -8 -22 -42 0 -18C22 -42 44 -8 0 22Z" fill="${RED}"/></g>`+T(610,226,e>.5?'心跳加速':'平常的心跳',{z:13,w:700})+['心跳加速','呼吸加快加深','血壓上升','血糖升高'].map((s2,i)=>T(676,120+30*i,'↑ '+s2,{a:'start',z:14,w:700,f:RED,o:sg(e,.2+.2*i,.4+.2*i)})).join('')+T(665,290,e>0?'腎上腺素分泌':'',{z:13,f:C.E,w:700})+'</g>';}
+ return h;},
+points:['<b>生長激素</b>是控制生長發育的主要激素：成長階段分泌過少會造成<b>侏儒症</b>，過多會造成<b>巨人症</b>。','<b>甲狀腺</b>分泌<b>甲狀腺素</b>，控制細胞的<b>代謝</b>作用，以調節生長。','甲狀腺素過多：代謝快、消瘦、易緊張煩躁，稱為<b>甲狀腺亢進</b>；幼年分泌不足：生長遲緩、影響<b>智力</b>發展。','<b>副甲狀腺</b>分泌副甲狀腺素，調節血液中<b>鈣</b>的濃度。','<b>腎上腺</b>分泌<b>腎上腺素</b>：使<b>心跳加速、呼吸加快、血壓上升、血糖升高</b>，以應付緊急狀況。'],
+rhyme:'生長看腦垂腺，代謝看甲狀腺，鈣看副甲狀腺，緊急看腎上腺。'});
+
+/* ---------- 9 胰島與血糖 ---------- */
+const BS=u=>75*Math.exp(-(((u-.27)/.085)**2))-55*Math.exp(-(((u-.72)/.085)**2));
+S.push({unit:1,title:'胰島與血糖的調節',dur:14,loop:false,svg:
+`${RC(120,186,600,48,'#dff3e6')}${T(712,204,'血糖的正常範圍',{a:'end',z:12,f:C.U})}<path d="M120 330V70" stroke="${C.ink}" stroke-width="2" marker-end="url(#ahK)"/><path d="M120 330H730" stroke="${C.ink}" stroke-width="2" marker-end="url(#ahK)"/>${T(120,58,'血糖濃度',{z:13})}${T(736,334,'時間',{a:'start',z:13})}
+${T(400,392,'胰島素降低血糖，升糖素提高血糖，兩者共同維持血糖濃度的穩定',{w:700,z:16})}${T(400,420,'胰島素長期分泌不足或作用不佳，血糖過高，過多的糖分隨尿液排出：這是糖尿病的成因之一',{z:13,f:C.mut})}`,
+caps:[[0,'血液中的葡萄糖叫做血糖。血糖太高、太低都不好，身體靠胰島分泌的兩種激素來調節。'],[1,'吃完飯，養分被吸收，血糖升高。'],[4.1,'血糖升到最高點時，胰島素發揮作用，讓血糖降回正常範圍。'],[7,'很久沒進食，或運動之後，血糖降低。'],[9.3,'血糖降到最低點時，升糖素發揮作用，讓血糖升回正常範圍。']],
+tick(t){const u=sg(t,1,12.5);let d='M120 210';const N=Math.round(u*120);for(let k=1;k<=N;k++){const v=k/120;d+='L'+n1(120+600*v)+' '+n1(210-BS(v));}
+ let h=`<path d="${d}" fill="none" stroke="${RED}" stroke-width="4" stroke-linejoin="round"/>`+dot(120+600*u,210-BS(u),7,RED,1,'stroke="#fff" stroke-width="2"');
+ const o=a=>t>=13.9?1:sg(t,a,a+.6);
+ h+=T(136,130,'吃飯後：血糖升高',{a:'start',z:14,w:700,o:o(1.5)})+`<g opacity="${o(4.1)}">`+AR(282,139,282,190,'B',5)+T(282,98,'胰島素',{w:700,z:17,f:BLU})+T(282,118,'降低血糖',{z:13})+'</g>';
+ h+=T(330,302,'久未進食或運動後：血糖降低',{z:14,w:700,o:o(7.5)})+`<g opacity="${o(9.3)}">`+AR(552,261,552,222,'R',5)+T(552,290,'升糖素',{w:700,z:17,f:C.K})+T(552,310,'提高血糖',{z:13})+'</g>';
+ return h;},
+points:['<b>胰島</b>是散布在胰臟中的內分泌細胞團，可分泌<b>胰島素</b>和<b>升糖素</b>。','<b>胰島素</b>可<b>降低</b>血糖濃度；<b>升糖素</b>可<b>提高</b>血糖濃度；兩者共同維持血糖穩定。','胰島素長期分泌不足或作用不佳，血糖濃度過高，過多的糖分隨<b>尿液</b>排出，是<b>糖尿病</b>的成因之一。','糖尿病患者常有「<b>三多一少</b>」：吃多、喝多、尿多、體重減輕。','腎上腺素也能<b>提高</b>血糖濃度。'],
+rhyme:'胰島素降血糖，升糖素升血糖。'});
+
+/* ---------- 10 性腺與兩大系統比較 ---------- */
+S.push({unit:1,title:'性腺，以及神經與內分泌的比較',dur:14,loop:false,svg:
+`${RC(40,40,350,92,'#fff',`rx="12" stroke="${BLU}" stroke-width="2"`)}${T(215,66,'睪丸（男性）→ 雄性激素',{w:700,z:16,f:BLU})}${T(215,92,'影響男性第二性徵的表現',{z:13})}${T(215,114,'長出鬍鬚、喉結凸出、聲音變低沉',{z:13,f:C.mut})}
+${RC(410,40,350,92,'#fff',`rx="12" stroke="${RED}" stroke-width="2"`)}${T(585,66,'卵巢（女性）→ 雌性激素',{w:700,z:16,f:RED})}${T(585,92,'影響女性第二性徵的表現',{z:13})}${T(585,114,'乳房發育、皮下脂肪增加',{z:13,f:C.mut})}
+${T(40,176,'神經系統',{a:'start',w:700,z:16})}${LN([[150,186],[700,186]],CORD,5)}${T(40,256,'內分泌系統',{a:'start',w:700,z:16})}${RC(150,236,560,26,'#f8c9c9','rx="13"')}
+${T(400,356,'神經系統：由神經纖維傳導，作用局部、迅速而短暫',{w:700,z:16})}${T(400,384,'內分泌系統：激素由血液運送，作用廣泛、緩慢而持久',{w:700,z:16})}${T(400,424,'兩大系統互相協調，使個體能應付外界的刺激，並維持體內環境的穩定',{z:14,f:C.mut})}`,
+caps:[[0,'睪丸和卵巢除了產生精子和卵，也是內分泌腺，統稱性腺。它們分泌的激素影響第二性徵。'],[4,'最後比較兩大系統。讓神經和內分泌同時送出一個訊息。'],[5,'神經的訊息沿著神經纖維，一下子就到了，只作用在一個地方，而且很快就結束。'],[7,'激素要靠血液慢慢送，比較慢；但是送到全身很多地方，而且作用可以持續很久。']],
+tick(t){const q=sg(t,5,5.8),lit=t>=5.8&&t<7.4;let h=dot(720,186,16,lit?'#f6c545':'#fff',1,`stroke="${C.ink}" stroke-width="2"`)+(t>=5&&t<5.8?dot(lerp(150,700,q),186,8,C.E,1,'stroke="#fff" stroke-width="2"'):'');
+ h+=T(760,172,lit?'反應！':t>=7.4?'結束':'',{z:12,w:700,f:lit?RED:C.mut});
+ const g=sg(t,5,11.5);for(let k=0;k<10;k++){const u=cl(g*1.25-k*.025);if(u>0)h+=dot(160+540*u*(.4+.06*k),249+(k%3-1)*6,4,C.E);}
+ [240,370,500,630].forEach((x,i)=>{const on=g*1.25*(.4+.3)>(x-160)/540*.9;h+=dot(x,292,14,on?'#f6c545':'#fff',1,`stroke="${C.ink}" stroke-width="2"`)+`<line x1="${x}" y1="262" x2="${x}" y2="278" stroke="${C.ink}" stroke-width="2"/>`;});
+ if(t>=11.5)h+=T(720,300,'持續作用',{z:12,w:700,f:RED});return h;},
+points:['男性的<b>睪丸</b>和女性的<b>卵巢</b>可產生精子或卵，也是內分泌腺，統稱<b>性腺</b>。','睪丸分泌<b>雄性激素</b>，影響男性<b>第二性徵</b>：長出鬍鬚、喉結凸出、聲音變低沉。','卵巢分泌<b>雌性激素</b>，影響女性第二性徵：乳房發育、皮下脂肪增加。','<b>神經系統</b>：由神經纖維傳導，使個體表現出<b>局部、迅速而短暫</b>的反應。','<b>內分泌系統</b>：激素由血液運送，<b>廣泛而持久</b>的調節生理機能。'],
+rhyme:'神經快而短、作用局部；內分泌慢而久、作用廣泛。'});
+
+/* ---------- 11 動物的行為 ---------- */
+S.push({unit:2,title:'動物的行為：反射、趨性與學習',dur:15,loop:false,svg:panels+
+`${T(135,346,'反射',{w:700,z:19})}${T(135,372,'不經大腦的直覺反應',{z:14})}${T(135,394,'例：眨眼、打噴嚏、流口水',{z:13,f:C.mut})}
+${T(400,346,'趨性',{w:700,z:19})}${T(400,372,'對光、溫度、化學物質趨向或背離',{z:13})}${T(400,394,'例：夜晚蛾類聚集在燈光下',{z:13,f:C.mut})}
+${T(665,346,'學習行為',{w:700,z:19})}${T(665,372,'因經驗累積而改變',{z:14})}${T(665,394,'大腦越發達，能學會的越複雜',{z:13,f:C.mut})}
+${T(400,434,'動物的行為主要受神經系統和內分泌系統協調；例如繁殖季雄鳥的雄性激素增高，引發求偶行為',{z:13,f:C.mut})}`,
+caps:[[0,'動物會因應外界的刺激表現出各種行為，達到覓食、求偶、避敵等目的。'],[1,'反射：有東西突然靠近眼睛，不用想就會眨眼。這是對刺激的直覺反應。'],[5,'趨性：動物對光線、溫度或化學物質，產生靠近或遠離的反應。蛾飛向燈光，是趨光行為。'],[10,'學習行為：黑猩猩發現用樹枝可以釣出白蟻，就學會使用工具。練習越多，技巧越純熟。']],
+tick(t){const a=t<.01||t>=15?-1:Math.floor(t/5),op=i=>a<0||a===i?1:.4,tt=i=>t>=15?5:a===i?t-5*i:a>i?5:0;let h='';
+ {const tau=tt(0),ap=tau%2.4,cl2=sg(ap,1,1.3)*(1-sg(ap,1.6,2));h+=`<g opacity="${op(0)}"><path d="M75 190Q135 ${n1(150+38*cl2)} 195 190Q135 ${n1(230-38*cl2)} 75 190Z" fill="#fff" stroke="${C.ink}" stroke-width="3"/>`+(cl2<.8?dot(135,190,16*(1-cl2),'#6b4a2b')+dot(135,190,7*(1-cl2),C.ink):'')+dot(lerp(230,160,sg(ap,.2,1)),lerp(100,160,sg(ap,.2,1)),6,RED,ap<1.6?1:0)+T(135,270,cl2>.5?'眨眼！':'',{z:15,w:700,f:RED})+'</g>';}
+ {const tau=tt(1),g=sg(tau,.5,3.5);h+=`<g opacity="${op(1)}">`+dot(400,120,34,'#f6c545',.35)+dot(400,120,16,'#f6c545',1,`stroke="${C.ink}" stroke-width="2"`)+LN([[400,104],[400,70]],C.ink,3);
+  for(let k=0;k<7;k++){const sx=300+rnd[k]*200,sy=200+rnd[k+10]*90,an=t*2+k,tx=400+34*Math.cos(an),ty=120+30*Math.sin(an),x=lerp(sx,tx,g),y=lerp(sy,ty,g);h+=`<path d="M${n1(x-7)} ${n1(y-4)}L${n1(x)} ${n1(y)}L${n1(x-7)} ${n1(y+4)}M${n1(x+7)} ${n1(y-4)}L${n1(x)} ${n1(y)}L${n1(x+7)} ${n1(y+4)}" fill="none" stroke="#6b5a3a" stroke-width="3" stroke-linecap="round"/>`;}h+='</g>';}
+ {const tau=tt(2),cyc=(tau*.8)%1,inn=cyc<.5?cyc*2:2-cyc*2,n=Math.floor(tau*.8);h+=`<g opacity="${op(2)}">`+poly([[600,270],[660,150],[720,270]],'#a98b5e',`stroke="${C.ink}" stroke-width="2"`)+dot(660,200,6,C.ink)+LN([[lerp(590,640,inn),lerp(150,190,inn)],[lerp(640,664,inn),lerp(190,203,inn)]],'#6b4a2b',4)+(cyc>.5?[0,1,2].slice(0,Math.min(3,n+1)).map(k=>dot(lerp(600,646,inn)+k*8,lerp(158,193,inn)+k*6-5,2.5,'#fff',1,`stroke="${C.ink}"`)).join(''):'')+T(665,100,`練習第 ${n+1} 次`,{z:13,w:700})+RC(700,110,60*Math.min(1,(n+1)/4),8,C.U)+T(730,104,'熟練度',{z:10,f:C.mut})+'</g>';}
+ return h;},
+points:['動物行為的表現，主要受<b>神經系統</b>及<b>內分泌系統</b>的協調。','<b>反射</b>：不經大腦控制的直覺反應，例如眨眼、打噴嚏、流口水。','<b>趨性</b>：動物對光線、溫度或化學物質等刺激，產生<b>趨向或背離</b>的反應；例如蛾類的<b>趨光</b>行為。','<b>學習行為</b>：因<b>經驗累積</b>而改變的行為；學習能力與<b>大腦</b>的發達程度有關。','藉由<b>練習</b>可使技巧更純熟，學習效果更持久。'],
+rhyme:'反射和趨性是直覺，學習靠經驗和大腦。'});
+
+/* ---------- 12 植物的向性 ---------- */
+const leaf=(x,y,r,c='#5aa84f')=>`<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="13" ry="6" fill="${c}" transform="rotate(${n1(r)} ${n1(x)} ${n1(y)})"/>`;
+S.push({unit:2,title:'植物的向性',dur:15,loop:false,svg:panels+
+`${T(135,346,'向光性',{w:700,z:19})}${T(135,372,'莖朝向光源生長',{z:14})}${T(135,394,'得到更多陽光，有利光合作用',{z:13,f:C.mut})}
+${T(400,346,'向觸性',{w:700,z:19})}${T(400,372,'卷鬚沿著接觸的物體卷曲而上',{z:14})}${T(400,394,'例：葡萄、瓜果類',{z:13,f:C.mut})}
+${T(665,346,'向地性',{w:700,z:19})}${T(665,372,'根：正向地性（朝地球引力方向）',{z:13})}${T(665,394,'莖：負向地性（背離地球引力方向）',{z:13})}
+${T(400,434,'向性：植物朝向或背離刺激的方向生長；要經過一段時間的生長才看得出來。動物的叫趨性，植物的叫向性',{z:13,f:C.mut})}`,
+caps:[[0,'植物不會走路，但也會對環境的刺激有反應。朝著或背著刺激的方向生長，叫做向性。'],[1,'窗邊的植物，光從一側照過來，莖就慢慢彎向有光的那一邊。這是向光性。'],[5,'葡萄、瓜類的卷鬚碰到竿子，就沿著它一圈一圈卷上去，爬到高處。這是向觸性。'],[10,'把植物橫著放一段時間：根彎向下，朝著地球引力的方向；莖彎向上，背離地球引力。這是向地性。']],
+tick(t){const a=t<.01||t>=15?-1:Math.floor(t/5),op=i=>a<0||a===i?1:.4,g=i=>t>=15?1:a===i?sg(t-5*i,.8,4.4):a>i?1:0;let h='';
+ {const q=g(0),tx=135+62*q,ty=150+18*q;h+=`<g opacity="${op(0)}">`+dot(222,92,18,'#f6c545')+AR(206,108,176,138,'K',2)+AR(214,118,188,150,'K',2)+poly([[110,262],[160,262],[152,292],[118,292]],'#b5723a',`stroke="${C.ink}" stroke-width="1.5"`)+`<path d="M135 262Q135 ${n1(205)} ${n1(tx)} ${n1(ty)}" fill="none" stroke="#4c8a3f" stroke-width="6" stroke-linecap="round"/>`+leaf(tx-8,ty-6,-40+50*q)+leaf(tx+10,ty-2,20+50*q)+T(80,110,'光只從一側來',{z:12,f:C.mut})+'</g>';}
+ {const q=g(1);let d='';const N=Math.round(60*q);for(let k=0;k<=N;k++){const y=270-k*2.9,x=400+15*Math.sin(k*.42);d+=(k?'L':'M')+n1(x)+' '+n1(y);}
+  h+=`<g opacity="${op(1)}">`+LN([[400,80],[400,290]],'#8c6f4a',7)+(N>0?`<path d="${d}" fill="none" stroke="#4c8a3f" stroke-width="4.5" stroke-linecap="round"/>`+leaf(400+15*Math.sin(N*.42)+10,270-N*2.9,-20):'')+T(450,270,'竿子',{z:12,f:C.mut})+'</g>';}
+ {const q=g(2);h+=`<g opacity="${op(2)}">`+AR(745,100,745,160,'K',3)+T(745,90,'地球引力',{z:11,f:C.mut})+`<ellipse cx="660" cy="190" rx="16" ry="11" fill="#c9a66b" stroke="${C.ink}" stroke-width="1.5"/><path d="M676 190H${n1(700-10*q)}Q${n1(726-10*q)} 190 ${n1(730-6*q)} ${n1(190-56*q)}" fill="none" stroke="#4c8a3f" stroke-width="6" stroke-linecap="round"/><path d="M644 190H${n1(620+10*q)}Q${n1(596+10*q)} 190 ${n1(592+6*q)} ${n1(190+56*q)}" fill="none" stroke="#b9895b" stroke-width="5" stroke-linecap="round"/>`+leaf(732-6*q,186-58*q,-70*q)+(q>.6?T(712,120,'莖向上',{a:'end',z:13,w:700,f:C.U})+T(590,270,'根向下',{z:13,w:700,f:'#8a5a2a'}):'')+T(660,220,'橫放的植物',{z:11,f:C.mut})+'</g>';}
+ return h;},
+points:['植物體朝向或背離某刺激方向而<b>生長</b>的反應，稱為<b>向性</b>；需要經過一段時間的生長才能觀察到。','<b>向光性</b>：莖朝向<b>光源</b>生長，可接受更多陽光，有利光合作用。','<b>向觸性</b>：卷鬚沿著所接觸的物體卷曲而上，例如葡萄、瓜果類。','根具有<b>正向地性</b>，朝地球引力的方向生長；莖具有<b>負向地性</b>（背地性），背離地球引力的方向生長。','<b>趨性</b>是動物的行為，<b>向性</b>是植物的感應。'],
+rhyme:'莖向光、背地，根向地；動物叫趨性，植物叫向性。'});
+
+/* ---------- 13 短時間的感應 ---------- */
+S.push({unit:2,title:'植物短時間的感應',dur:15,loop:false,svg:panels+
+`${T(135,346,'觸發運動',{w:700,z:19})}${T(135,372,'含羞草被碰觸',{z:14})}${T(135,394,'小葉閉合、葉柄下垂',{z:14,f:C.U,w:700})}
+${T(400,346,'睡眠運動',{w:700,z:19})}${T(400,372,'酢漿草在夜晚',{z:14})}${T(400,394,'葉片下垂',{z:14,f:C.U,w:700})}
+${T(665,346,'捕蟲運動',{w:700,z:19})}${T(665,372,'捕蠅草被昆蟲碰觸',{z:14})}${T(665,394,'葉片閉合，捕抓昆蟲',{z:14,f:C.U,w:700})}
+${T(400,434,'這些短時間的感應比向性快得多，有利於植物應付突發的環境改變',{z:14,f:C.mut})}`,
+caps:[[0,'向性要長一段時間才看得出來。有些植物還能對刺激做出比較快的反應。'],[1,'碰一下含羞草：小葉馬上合起來，葉柄也垂下去。這是觸發運動。'],[5,'酢漿草白天葉片張開，到了晚上葉片就垂下來。這是睡眠運動。'],[10,'昆蟲碰到捕蠅草的葉面，葉片立刻合起來把牠關住。這是捕蟲運動。']],
+tick(t){const a=t<.01||t>=15?-1:Math.floor(t/5),op=i=>a<0||a===i?1:.4,tt=i=>t>=15?5:a===i?t-5*i:a>i?5:0;let h='';
+ {const tau=tt(0),f=sg(tau,1.4,2.2),dr=24*f,la=18+60*f;h+=`<g opacity="${op(0)}">`+LN([[80,270],[80,160]],'#4c8a3f',6)+`<g transform="rotate(${n1(dr)} 80 170)">`+LN([[80,170],[200,150]],'#4c8a3f',4);
+  for(let k=0;k<6;k++){const px=100+k*18,py=167-k*3;h+=`<ellipse cx="${px}" cy="${py-11}" rx="5" ry="12" fill="#5aa84f" transform="rotate(${n1(-la)} ${px} ${py})"/><ellipse cx="${px}" cy="${py+11}" rx="5" ry="12" fill="#5aa84f" transform="rotate(${n1(la)} ${px} ${py})"/>`;}
+  h+='</g>'+(tau>=.6&&tau<1.8?RC(150,lerp(80,128,sg(tau,.6,1.4)),14,40,SK,`rx="7" stroke="${C.ink}" stroke-width="1.5"`):'')+T(135,290,f>=1?'小葉閉合、葉柄下垂':tau>=.6?'碰！':'',{z:13,w:700})+'</g>';}
+ {const tau=tt(1),nt=sg(tau,1.6,3),la=70*nt;h+=`<g opacity="${op(1)}">`+RC(300,56,200,250,nt>.5?'#1d2a4d':'#e8f3fb',`rx="12" opacity="${.5}"`)+dot(460,96,16,nt>.5?'#e9edf5':'#f6c545')+LN([[400,280],[400,180]],'#4c8a3f',5);
+  [-1,0,1].forEach(s=>{const ang=s*110-90;h+=`<g transform="rotate(${n1(s*la)} 400 180)"><ellipse cx="${n1(400+26*Math.cos(ang*RAD))}" cy="${n1(180+26*Math.sin(ang*RAD))}" rx="20" ry="15" fill="#5aa84f" stroke="#2f6b2a" transform="rotate(${ang+90} ${n1(400+26*Math.cos(ang*RAD))} ${n1(180+26*Math.sin(ang*RAD))})"/></g>`;});
+  h+=T(400,300,nt>.5?'夜晚：葉片下垂':'白天：葉片張開',{z:13,w:700,f:nt>.5?'#fff':C.ink})+'</g>';}
+ {const tau=tt(2),c2=sg(tau,2,2.5),an=48*(1-c2)+4,fx=lerp(740,665,sg(tau,.6,1.8)),fy=lerp(90,170,sg(tau,.6,1.8));h+=`<g opacity="${op(2)}">`+LN([[665,280],[665,215]],'#4c8a3f',6);
+  [-1,1].forEach(s=>{h+=`<g transform="rotate(${n1(s*an)} 665 215)"><path d="M665 215C${665-38} 190 ${665-30} 130 665 120C${665+6} 150 ${665+6} 190 665 215Z" fill="#7cc46a" stroke="#2f6b2a" stroke-width="2" transform="${s>0?'translate(1330 0) scale(-1 1)':''}"/></g>`;});
+  h+=(c2<1?dot(fx,fy,5,C.ink)+LN([[fx-7,fy-5],[fx+7,fy-5]],'#9aa3b5',2):'')+T(665,300,c2>=1?'葉片閉合，抓到了':tau>=.6?'昆蟲飛來…':'',{z:13,w:700})+'</g>';}
+ return h;},
+points:['除了向性，有些植物能對環境刺激產生較<b>快速</b>的反應。','<b>觸發運動</b>：碰觸<b>含羞草</b>的葉片，小葉會閉合、葉柄也會下垂。','<b>睡眠運動</b>：<b>酢漿草</b>的葉片在夜晚會下垂。','<b>捕蟲運動</b>：昆蟲碰觸到<b>捕蠅草</b>的葉面時，葉片會閉合以捕抓昆蟲。','這些短時間的感應有利於植物應付<b>突發</b>的環境改變。'],
+rhyme:'含羞草觸發，酢漿草睡眠，捕蠅草捕蟲。'});
+/* ---------- 14 給你的一段話 ---------- */
+const MSG=[['練習會讓你學得更牢','藉由練習，技巧會更純熟，學習效果也更持久。',C.U],['緊張，是身體在幫你','考前心跳加快，是腎上腺素讓你準備好應付挑戰。',C.P],['有些改變很慢，但是持久','像激素一樣，每天一點點的努力，作用會留很久。',C.E],['朝著光生長','植物不會跑，卻一天一天彎向有光的地方。',C.K]];
+S.push({unit:3,title:'給你的一段話',dur:16,loop:false,svg:
+`${RC(440,352,350,14,'#8c6f4a')}${dot(735,84,26,'#f6c545')}${poly([[530,352],[590,352],[580,392],[540,392]],'#b5723a',`stroke="${C.ink}" stroke-width="1.5"`)}${T(615,424,'每天往有光的方向長一點',{z:14,f:C.mut})}`,
+caps:[[0,'這一章學的協調作用，也可以拿來看自己的學習。'],[1,'大腦越常用，學會的東西就越牢。'],[5,'緊張的時候心跳加快，不是壞事。'],[9,'神經的反應很快就結束，激素的作用卻能持續很久。'],[13,'向性要經過一段時間的生長，才看得出來。'],[15,'找到你的光，慢慢長過去。加油！']],
+tick(t){const g=sg(t,.5,14.5),H=40+210*g,tx=560+95*g*g,ty=352-H,cx=560,cy=352-H*.62,B=u=>[(1-u)*(1-u)*560+2*u*(1-u)*cx+u*u*tx,(1-u)*(1-u)*352+2*u*(1-u)*cy+u*u*ty];
+ let h=AR(712,104,tx+34,ty+4,'K',2,.5)+AR(716,112,tx+40,ty+26,'K',2,.5)+`<path d="M560 352Q${n1(cx)} ${n1(cy)} ${n1(tx)} ${n1(ty)}" fill="none" stroke="#4c8a3f" stroke-width="7" stroke-linecap="round"/>`;
+ [.3,.5,.7,.88].forEach((u,i)=>{if(g>.12+.2*i){const[x,y]=B(u);h+=leaf(x+(i%2?13:-13),y,i%2?-25:205);}});
+ h+=leaf(tx+12,ty-4,-35)+leaf(tx-8,ty-8,-120);
+ MSG.forEach(([ti,l,c],i)=>{const o=t>=15.9?1:sg(t,1+4*i,1.8+4*i),yy=64+88*i;h+=`<g opacity="${n1(o*100)/100}">`+RC(20,yy-22,5,56,c)+T(36,yy,ti,{a:'start',w:700,z:18,f:c})+T(36,yy+27,l,{a:'start',z:14})+'</g>';});
+ h+=T(215,426,'找到你的光，慢慢長過去。加油！',{w:700,z:17,o:t>=15.9?1:sg(t,15,15.6)});
+ return h;},
+points:['<b>學習行為</b>：藉由練習，技巧會更純熟，學習效果也更持久。今天多練一次，大腦就多記牢一點。','<b>反應時間</b>：同一個動作多做幾次，反應會越來越快。不熟只是還沒練夠。','<b>腎上腺素</b>：考前緊張、心跳加快，是身體在幫你準備好應付挑戰，不是你不行。','<b>內分泌系統</b>的作用緩慢而持久：每天一點點的努力，看起來慢，作用卻會留很久。','<b>向光性</b>：植物不會跑，卻一天一天彎向有光的地方。找到你的光，慢慢長過去。'],
+rhyme:'多練就會熟，緊張是在幫你；朝著光，慢慢長。'});
+
+</script>
+
+<script>
+/* ---------- 播放器 ---------- */
+(function(){
+const $=id=>document.getElementById(id);
+const stat=$('stat'),dyn=$('dyn'),cap=$('cap'),play=$('play'),seek=$('seek'),next=$('next'),prev=$('prev'),notes=$('notes');
+let i=0,t=0,playing=false,last=0,reciting=false;const seen=new Set();
+try{const v=parseInt(localStorage.getItem('coordination-stage'),10);if(v>=0&&v<S.length)i=v;}catch(e){}
+
+S.forEach((s,k)=>{
+  if(k>0&&s.unit!==S[k-1].unit){const g=document.createElement('li');g.className='gap';g.setAttribute('aria-hidden','true');$('steps').appendChild(g);}
+  const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=k+1;b.title=s.title;b.setAttribute('aria-label','階段 '+(k+1)+'：'+s.title);
+  b.addEventListener('click',()=>go(k));li.appendChild(b);$('steps').appendChild(li);s.btn=b;});
+UNITS.forEach((u,k)=>{const b=document.createElement('button');b.type='button';b.textContent=u;b.addEventListener('click',()=>go(S.findIndex(s=>s.unit===k)));$('units').appendChild(b);});
+
+function local(){const s=S[i];return s.loop?t%s.dur:Math.min(t,s.dur);}
+function draw(){const s=S[i],lt=local();dyn.innerHTML=s.tick(lt);
+  let c=s.caps[0][1];for(const[a,txt]of s.caps)if(lt>=a)c=txt;if(cap.textContent!==c)cap.textContent=c;
+  seek.value=Math.round(lt/s.dur*1000);}
+function ui(){const s=S[i],end=!s.loop&&t>=s.dur;
+  play.textContent=playing?'⏸ 暫停':end?'↺ 再看一次':t>0?'▶ 繼續':'▶ 開始';
+  next.classList.toggle('ready',seen.has(i)&&i<S.length-1);next.disabled=i===S.length-1;prev.disabled=i===0;
+  S.forEach((x,k)=>{x.btn.classList.toggle('seen',seen.has(k));x.btn.setAttribute('aria-current',k===i?'true':'false');});
+  [...$('units').children].forEach((b,k)=>b.setAttribute('aria-current',k===s.unit?'true':'false'));
+  $('hint').textContent=reciting?'點一下空格就能看答案。先在心裡說出答案，再點開核對。':seen.has(i)?(i<S.length-1?'看完了。試著不看筆記說一次重點，再按「下一階段」。':'全部看完了。開啟背誦模式，從第 1 階段再檢查一次自己。'):'按「開始」看動畫，隨時可以暫停或拖動進度條重看。';}
+function go(k){i=cl(k,0,S.length-1);t=0;playing=false;const s=S[i];
+  stat.innerHTML=s.svg;$('num').textContent=UNITS[s.unit]+'・階段 '+(i+1)+'／'+S.length;$('title').textContent=s.title;
+  $('points').innerHTML=s.points.map(p=>'<li>'+p.replace(/<b>/g,'<b class="k" tabindex="0">')+'</li>').join('');$('rhyme').textContent=s.rhyme;
+  try{localStorage.setItem('coordination-stage',i);}catch(e){}
+  draw();ui();}
+function frame(now){if(!playing)return;t+=Math.min(.1,(now-last)/1000);last=now;const s=S[i];
+  if(t>=s.dur&&!seen.has(i)){seen.add(i);ui();}
+  if(!s.loop&&t>=s.dur){t=s.dur;playing=false;ui();}
+  draw();if(playing)requestAnimationFrame(frame);}
+function toggle(){const s=S[i];if(playing){playing=false;}else{if(!s.loop&&t>=s.dur)t=0;playing=true;last=performance.now();requestAnimationFrame(frame);}ui();}
+
+play.addEventListener('click',toggle);
+$('replay').addEventListener('click',()=>{t=0;draw();if(!playing)toggle();});
+seek.addEventListener('input',()=>{playing=false;t=seek.value/1000*S[i].dur;draw();ui();});
+next.addEventListener('click',()=>go(i+1));prev.addEventListener('click',()=>go(i-1));
+$('recite').addEventListener('click',e=>{reciting=!reciting;notes.classList.toggle('reciting',reciting);e.currentTarget.setAttribute('aria-pressed',reciting);e.currentTarget.textContent=reciting?'顯示全部關鍵字':'背誦模式：遮住關鍵字';notes.querySelectorAll('.k.open').forEach(k=>k.classList.remove('open'));ui();});
+$('points').addEventListener('click',e=>{const k=e.target.closest('.k');if(k&&reciting)k.classList.toggle('open');});
+$('points').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('k')&&reciting){e.preventDefault();e.target.classList.toggle('open');}});
+document.addEventListener('keydown',e=>{if(e.target.closest('button,input,.k'))return;if(e.key===' '){e.preventDefault();toggle();}else if(e.key==='ArrowRight')go(i+1);else if(e.key==='ArrowLeft')go(i-1);});
+go(i);
+})();
+</script>
+</body>
+</html>
