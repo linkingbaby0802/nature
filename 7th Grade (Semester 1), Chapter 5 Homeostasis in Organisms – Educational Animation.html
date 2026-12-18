@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生物的恆定性 教學動畫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 版面：左邊是動畫舞台與播放控制，右邊是可遮字背誦的重點筆記；窄螢幕時上下堆疊 */
+  --paper:#f2f2f0; --card:#ffffff; --ink:#1b2230; --muted:#5a6475; --line:#d5d9e2;
+  --accent:#9c4a12; --accent-soft:#f6e2d0; --memo:#fff4cc;
+  --display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:18px 20px 12px;max-width:1280px;margin:0 auto}
+.eyebrow{font-size:13px;color:var(--muted);letter-spacing:.08em}
+h1{font-family:var(--display);font-size:26px;margin:0;line-height:1.25}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,.k:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+nav button[aria-current="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:18px;padding:0 20px 28px;max-width:1280px;margin:0 auto;align-items:start}
+.stage,.notes{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stagehead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:8px}
+#num{font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.06em}
+h2{font-family:var(--display);font-size:22px;margin:0;text-wrap:balance}
+svg#svg{display:block;width:100%;height:auto;background:#fafbfc;border:1px solid var(--line);border-radius:12px}
+svg text{font-family:var(--body)}
+.cap{min-height:3.2em;margin:10px 2px 8px;font-size:17px;font-weight:500}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;min-width:116px;padding:10px 16px}
+.primary:hover{filter:brightness(1.08)}
+#seek{flex:1 1 160px;accent-color:var(--accent);min-width:120px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;justify-content:center;flex:1 1 200px}
+#steps button{width:30px;height:30px;padding:0;border-radius:50%;font-size:13px;font-variant-numeric:tabular-nums}
+#steps button.seen{background:var(--accent-soft);border-color:var(--accent)}
+#steps button[aria-current="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+#steps li.gap{width:8px}
+#next.ready{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.noteshead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+h3{font-family:var(--display);font-size:19px;margin:0}
+#recite[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#points{margin:12px 0;padding-left:1.2em;display:flex;flex-direction:column;gap:9px}
+.k{font-weight:700;color:var(--accent);border-radius:4px;padding:0 2px}
+.reciting .k{color:transparent;background:var(--accent-soft);border-bottom:2px solid var(--accent);cursor:pointer;user-select:none}
+.reciting .k.open{color:var(--accent);background:none;border-bottom-color:transparent}
+.rhyme{background:var(--memo);border-radius:12px;padding:10px 14px}
+.rhyme span{font-size:12px;font-weight:700;letter-spacing:.1em;color:#7a5a00}
+.rhyme p{margin:2px 0 0;font-family:var(--display);font-size:19px;line-height:1.5}
+.hint{font-size:14px;color:var(--muted);margin:12px 2px 0}
+@media (max-width:860px){main{grid-template-columns:1fr}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="eyebrow">國中自然 1 上・第 5 章</div><h1>生物的恆定性</h1></div>
+  <nav id="units" aria-label="單元"></nav>
+</header>
+<main>
+  <section class="stage" aria-label="動畫">
+    <div class="stagehead"><span id="num"></span><h2 id="title"></h2></div>
+    <svg id="svg" viewBox="0 0 800 450" role="img" aria-labelledby="title">
+      <defs>
+        <marker id="ahR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d43d3d"/></marker>
+        <marker id="ahB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a63c9"/></marker>
+        <marker id="ahK" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56665e"/></marker>
+        <linearGradient id="gcap" gradientUnits="userSpaceOnUse" x1="270" x2="530" y1="0" y2="0"><stop offset="0" stop-color="#e86a5e"/><stop offset="1" stop-color="#7f8fe0"/></linearGradient>
+        <linearGradient id="gcap2" gradientUnits="userSpaceOnUse" x1="40" x2="520" y1="0" y2="0"><stop offset="0" stop-color="#f08a80"/><stop offset="1" stop-color="#a9b4ea"/></linearGradient>
+      </defs>
+      <g id="stat"></g><g id="dyn"></g>
+    </svg>
+    <p class="cap" id="cap" aria-live="polite"></p>
+    <div class="controls">
+      <button id="play" class="primary" type="button">▶ 開始</button>
+      <button id="replay" type="button">↺ 從頭播放</button>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="動畫進度">
+    </div>
+    <div class="nav">
+      <button id="prev" type="button">← 上一階段</button>
+      <ol id="steps" aria-label="階段"></ol>
+      <button id="next" type="button">下一階段 →</button>
+    </div>
+  </section>
+  <aside class="notes" id="notes" aria-label="重點歸納">
+    <div class="noteshead"><h3>重點歸納</h3><button id="recite" type="button" aria-pressed="false">背誦模式：遮住關鍵字</button></div>
+    <ul id="points"></ul>
+    <div class="rhyme"><span>背誦口訣</span><p id="rhyme"></p></div>
+    <p class="hint" id="hint"></p>
+  </aside>
+</main>
+
+<script id="stages">
+/* ---------- 繪圖小工具（只回傳 SVG 字串，不碰 DOM） ---------- */
+const C={ink:'#1b2230',mut:'#56665e',P:'#d43d3d',N:'#2f6fd6',K:'#e08a1e',U:'#2f9e6b',E:'#7a4fc7',line:'#c9ced8',bg:'#fafbfc',cont:'#c9a66b',ocean:'#5b6b7d',mantle:'#e08a4a',asth:'#f0a868',core:'#f2c94c',sea:'#8cc4ee',magma:'#e2452f',lith:'#9a9b78'};
+const LY=['#ead9a8','#c9b07a','#a98b5e','#8c6f4a'];
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const sg=(t,a,b)=>cl((t-a)/(b-a));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const n1=n=>(Math.round(n*10)/10);
+const PI=Math.PI,RAD=PI/180;
+const dot=(x,y,r,fill,o=1,ex='')=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(Math.max(0,r))}" fill="${fill}" opacity="${n1(cl(o)*100)/100}" ${ex}/>`;
+const T=(x,y,s,o={})=>`<text x="${n1(x)}" y="${n1(y)}" text-anchor="${o.a||'middle'}" font-size="${o.z||17}" font-weight="${o.w||500}" fill="${o.f||C.ink}" opacity="${n1(cl(o.o??1)*100)/100}">${s}</text>`;
+const AR=(x1,y1,x2,y2,c='R',w=4,o=1)=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${{R:C.P,B:'#4a63c9',K:C.mut}[c]}" stroke-width="${w}" marker-end="url(#ah${c})" opacity="${o}"/>`;
+const RC=(x,y,w,h,fill,ex='')=>`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0,w))}" height="${n1(Math.max(0,h))}" fill="${fill}" ${ex}/>`;
+const along=(pts,s)=>{for(let i=1;i<pts.length;i++){const[ax,ay]=pts[i-1],[bx,by]=pts[i],d=Math.hypot(bx-ax,by-ay);if(s<=d||i===pts.length-1){const p=d?cl(s/d):0;return[ax+(bx-ax)*p,ay+(by-ay)*p];}s-=d;}};
+const plen=pts=>pts.slice(1).reduce((a,p,i)=>a+Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]),0);
+const PL=(x,y,z=18,o=1)=>T(x,y+z*.35,'＋',{w:700,z,f:C.P,o}),MI=(x,y,z=18,o=1)=>T(x,y+z*.35,'－',{w:700,z,f:C.N,o});
+const W=(d)=>`<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>`;
+const bulb=(x,y,br)=>dot(x,y,24+10*br,'#f6c545',.45*br)+dot(x,y,15,'#fff',1,`stroke="${C.ink}" stroke-width="2.5"`)+dot(x,y,14,'#f6c545',br)+`<path d="M${x-8} ${y-8}L${x+8} ${y+8}M${x+8} ${y-8}L${x-8} ${y+8}" stroke="${C.ink}" stroke-width="1.5"/>`;
+const batH=(x,y)=>RC(x-6,y-4,12,8,C.bg)+`<line x1="${x-6}" y1="${y-15}" x2="${x-6}" y2="${y+15}" stroke="${C.ink}" stroke-width="2.5"/><line x1="${x+6}" y1="${y-8}" x2="${x+6}" y2="${y+8}" stroke="${C.ink}" stroke-width="6"/>`+T(x-17,y-12,'＋',{z:12,f:C.P,w:700})+T(x+18,y-12,'－',{z:12,f:C.N,w:700});
+const batV=(x,y)=>RC(x-4,y-6,8,12,C.bg)+`<line x1="${x-15}" y1="${y-6}" x2="${x+15}" y2="${y-6}" stroke="${C.ink}" stroke-width="2.5"/><line x1="${x-8}" y1="${y+6}" x2="${x+8}" y2="${y+6}" stroke="${C.ink}" stroke-width="6"/>`+T(x-24,y-8,'＋',{z:12,f:C.P,w:700})+T(x-24,y+16,'－',{z:12,f:C.N,w:700});
+const flow=(pts,n,ph,col,r=5)=>{const L=plen(pts);let h='';for(let i=0;i<n;i++){const[x,y]=along(pts,(((ph+i/n)%1)+1)%1*L);h+=dot(x,y,r,col);}return h;};
+const chips=(labs,act)=>labs.map((n,k)=>{const w=760/labs.length,x=20+w*k,a=act===k;return RC(x+4,372,w-8,34,a?C.E:'#fff',`rx="17" stroke="${a?C.E:'#d5d9e2'}" stroke-width="2"`)+T(x+w/2,395,n,{w:700,z:15,f:a?'#fff':k<act?C.ink:C.mut});}).join('');
+const panels=`${[15,280,545].map(x=>`<rect x="${x}" y="50" width="240" height="270" rx="16" fill="#fff" stroke="#d5d9e2"/>`).join('')}`;
+
+
+const rnd=(()=>{const a=[];let s=11;for(let i=0;i<400;i++){s=(s*9301+49297)%233280;a.push(s/233280);}return a;})();
+const UNITS=['恆定性與體溫','呼吸與氣體','血糖','排泄與水分','給你的話'];
+const S=[];
+const poly=(pts,fill,ex='')=>`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}Z" fill="${fill}" ${ex}/>`;
+const SK='#f6e3d0',BLU='#2f6fd6',RED='#d43d3d',GRN='#2f9e6b',ORG='#e08a1e';
+const LN=(pts,c,w,ex='')=>`<path d="M${pts.map(p=>n1(p[0])+' '+n1(p[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const sm=x=>x*x*(3-2*x);
+const card=(x,y,w,h,ti,lines,c,o=1,act=true)=>`<g opacity="${n1(o*100)/100}">`+RC(x,y,w,h,'#fff',`rx="12" stroke="${act?c:'#d5d9e2'}" stroke-width="${act?2.5:1.5}"`)+T(x+w/2,y+26,ti,{w:700,z:16,f:c})+lines.map((s,i)=>T(x+w/2,y+50+22*i,s,{z:13})).join('')+'</g>';
+
+/* ---------- 1 恆定性 ---------- */
+const EX=u=>100*(sm(sg(u,.28,.4))-sm(sg(u,.56,.86)));
+S.push({unit:0,title:'什麼是恆定性',dur:14,loop:false,svg:
+`${RC(90,186,620,48,'#dff3e6')}${T(700,204,'正常範圍',{a:'end',z:12,f:GRN})}${RC(90+620*.28,70,620*.28,186,'#fde7c8','opacity=".6"')}${T(90+620*.42,64,'劇烈運動中',{z:13,f:'#a05a00',w:700})}${T(90+620*.75,64,'休息',{z:13,f:C.mut,w:700})}
+<path d="M90 256V60" stroke="${C.ink}" stroke-width="2" marker-end="url(#ahK)"/><path d="M90 256H720" stroke="${C.ink}" stroke-width="2" marker-end="url(#ahK)"/>${T(96,52,'呼吸、脈搏的次數',{a:'start',z:13})}${T(726,260,'時間',{a:'start',z:13})}
+${T(400,372,'恆定性：體內的生理狀況維持在一定範圍內的穩定狀態（不是固定不變）',{w:700,z:16})}${T(400,400,'神經系統和內分泌系統協調消化、循環、呼吸、泌尿等器官系統，共同維持恆定',{z:14})}${T(400,430,'受器負責偵測體外環境的變化和體內的生理狀況',{z:14,f:C.mut})}`,
+caps:[[0,'環境一直在變，身體裡面卻要保持穩定，細胞才能正常運作。'],[1,'平常的呼吸和脈搏次數，都落在一個範圍裡。'],[3.5,'劇烈運動時，身體需要更多氧氣，也要排掉更多二氧化碳，呼吸和脈搏都加快。'],[7,'休息一陣子，需求恢復正常，呼吸和脈搏又回到原來的範圍。這種「維持在一定範圍」的現象，就是恆定性。'],[10.5,'人體要維持恆定的有：體溫、氣體、血糖、廢物和水分。']],
+tick(t){const u=sg(t,1,10);let d='M90 210';const N=Math.round(u*120);for(let k=1;k<=N;k++){const v=k/120;d+='L'+n1(90+620*v)+' '+n1(210-EX(v));}
+ let h=`<path d="${d}" fill="none" stroke="${RED}" stroke-width="4" stroke-linejoin="round"/>`+dot(90+620*u,210-EX(u),7,RED,1,'stroke="#fff" stroke-width="2"');
+ ['體溫','氣體','血糖','廢物','水分'].forEach((s,i)=>{const o=t<.01||t>=13.9?1:sg(t,10.5+.5*i,11+.5*i);h+=RC(110+120*i,290,100,38,'#fff',`rx="19" stroke="${GRN}" stroke-width="2" opacity="${o}"`)+T(160+120*i,315,s,{w:700,z:16,o});});
+ return h;},
+points:['動物利用各種<b>受器</b>偵測體外環境的變化及體內的生理狀況。','經由相關器官系統的協調合作，使體內的<b>體溫、氣體、血糖、廢物和水分</b>等維持在<b>一定範圍</b>內，稱為<b>恆定性</b>。','恆定性不是固定不變，而是維持在某特定範圍內的<b>穩定</b>狀態。','人體經由<b>神經</b>和<b>內分泌</b>兩個系統，協調消化、循環、呼吸、泌尿等器官系統，共同維持恆定。','劇烈運動後呼吸和脈搏<b>加快</b>，休息後又<b>恢復</b>，就是維持氣體恆定的例子。'],
+rhyme:'恆定不是不變，是維持在一定的範圍。'});
+
+/* ---------- 2 體溫調節 ---------- */
+const HOT=['皮膚微血管擴張，血液量增加','汗腺排汗，蒸發時帶走熱量','活動力下降，減少產生熱量'],COLD=['肌肉收縮、顫抖，產生熱量','皮膚微血管收縮，血液量減少','食慾上升，獲得更多養分和能量'];
+S.push({unit:0,title:'人體怎麼維持體溫',dur:15,loop:false,svg:
+`${RC(386,70,28,230,'#fff',`rx="14" stroke="${C.ink}" stroke-width="2.5"`)}${dot(400,312,22,RED,1,`stroke="${C.ink}" stroke-width="2.5"`)}${[35,36,37,38,39].map(v=>`<line x1="414" y1="${290-50*(v-35)}" x2="424" y2="${290-50*(v-35)}" stroke="${C.ink}"/>`+T(428,295-50*(v-35),v+'℃',{a:'start',z:12,w:v===37?700:500})).join('')}
+${T(400,52,'腦內的體溫控制中樞',{w:700,z:15,f:C.E})}
+${T(400,392,'人體的體溫通常維持在 37℃ 左右',{w:700,z:17})}${T(400,420,'體溫恆定失調，可能出現熱衰竭、中暑或失溫',{z:14,f:C.mut})}`,
+caps:[[0,'人的體溫通常維持在 37℃ 左右。腦裡面有體溫控制中樞負責調節。'],[1,'天氣很熱或剛運動完，體溫上升了。'],[3,'身體開始散熱：皮膚的微血管擴張，讓更多血液流到體表；汗腺排汗；人也變得不想動。'],[6,'體溫降回正常。'],[8,'天氣很冷，體溫下降了。'],[10,'身體開始產熱並減少散熱：肌肉收縮、發抖；皮膚的微血管收縮；食慾也變好。'],[13,'體溫升回正常。']],
+tick(t){const v=t<1?37:t<3?lerp(37,38.3,sm(sg(t,1,3))):t<6?38.3:t<7.5?lerp(38.3,37,sm(sg(t,6,7.5))):t<8?37:t<10?lerp(37,35.8,sm(sg(t,8,10))):t<13?35.8:lerp(35.8,37,sm(sg(t,13,14.5)));
+ const yv=290-50*(v-35);let h=RC(393,yv,14,300-yv,RED)+T(400,350,v.toFixed(1)+'℃',{w:700,z:18,f:v>37.4?RED:v<36.6?BLU:C.ink});
+ const ho=t<.01||t>=14.9?1:t>=1&&t<7.5?1:.3,co=t<.01||t>=14.9?1:t>=8?1:.3;
+ h+=`<g opacity="${ho}">`+T(185,96,'體溫上升時',{w:700,z:18,f:RED})+T(185,120,'增加散熱、減少產熱',{z:13,f:C.mut})+HOT.map((s,i)=>{const o=t<.01||t>=14.9?1:sg(t,3+.8*i,3.5+.8*i);return RC(40,140+52*i,290,42,'#fff',`rx="10" stroke="${RED}" stroke-width="1.5" opacity="${o}"`)+T(185,167+52*i,s,{z:14,o});}).join('')+'</g>';
+ h+=`<g opacity="${co}">`+T(615,96,'體溫下降時',{w:700,z:18,f:BLU})+T(615,120,'增加產熱、減少散熱',{z:13,f:C.mut})+COLD.map((s,i)=>{const o=t<.01||t>=14.9?1:sg(t,10+.8*i,10.5+.8*i);return RC(470,140+52*i,290,42,'#fff',`rx="10" stroke="${BLU}" stroke-width="1.5" opacity="${o}"`)+T(615,167+52*i,s,{z:14,o});}).join('')+'</g>';
+ return h;},
+points:['人體的體溫通常維持在 <b>37</b>℃ 左右，由腦內的<b>體溫控制中樞</b>調節。','體溫升高時：活動力<b>降低</b>以減少產熱；皮膚表面微血管的血液量<b>增加</b>以加速散熱；<b>汗水</b>蒸發帶走熱量。','體溫降低時：肌肉<b>收縮和顫抖</b>產生熱量；流入皮膚表面微血管的血液量<b>減少</b>以降低散熱；<b>食慾</b>增加。','體溫恆定失調，可能出現<b>熱衰竭、中暑</b>或<b>失溫</b>。'],
+rhyme:'熱了：血管擴張、流汗、少動；冷了：血管收縮、發抖、多吃。'});
+
+/* ---------- 3 內溫與外溫 ---------- */
+const ENV=u=>50+115*Math.sin(PI*u)**1.4,ECT=u=>52+108*Math.sin(PI*cl(u-.035))**1.4;
+S.push({unit:0,title:'內溫動物與外溫動物',dur:14,loop:false,svg:
+`<path d="M80 300V70" stroke="${C.ink}" stroke-width="2" marker-end="url(#ahK)"/><path d="M80 300H490" stroke="${C.ink}" stroke-width="2" marker-end="url(#ahK)"/>${T(86,62,'溫度',{a:'start',z:13})}${T(100,322,'清晨',{z:12,f:C.mut})}${T(280,322,'中午',{z:12,f:C.mut})}${T(460,322,'夜晚',{z:12,f:C.mut})}
+${T(400,392,'內溫動物：體溫維持在一定範圍，不隨環境變化而改變',{w:700,z:16})}${T(400,420,'外溫動物：體溫隨環境變化而改變',{w:700,z:16})}`,
+caps:[[0,'一天當中，環境的溫度有高有低（灰色虛線）。動物的體溫會不會跟著變？'],[1,'內溫動物（紅線）靠自己代謝產生的熱量維持體溫，不管外面冷或熱，體溫都差不多。鳥類和哺乳類屬於這一種。'],[6,'外溫動物（藍線）從外界環境吸收熱量，體溫跟著環境變。兩生類、爬蟲類和大部分的魚類屬於這一種。'],[10.5,'所以蜥蜴早上要晒太陽讓體溫升高；太熱或太冷時，蛙會躲到石頭下或洞穴裡。']],
+tick(t){const pl=(f,q,c,w,ex='')=>{let d='';const N=Math.round(q*80);for(let k=0;k<=N;k++){const u=k/80;d+=(k?'L':'M')+n1(90+390*u)+' '+n1(300-f(u));}return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${ex}/>`;};
+ const q1=t<.01||t>=13.9?1:sg(t,1,5.5),q2=t<.01||t>=13.9?1:sg(t,6,10.5);let h=pl(ENV,1,'#9aa3b5',2.5,'stroke-dasharray="6 5"')+T(300,300-ENV(.5)-10,'環境溫度',{z:12,f:C.mut});
+ h+=pl(()=>195,q1,RED,4)+(q1>0?T(470,96,'內溫動物',{a:'end',w:700,z:14,f:RED,o:q1}):'')+pl(ECT,q2,BLU,4)+(q2>.6?T(285,176,'外溫動物',{w:700,z:14,f:BLU}):'');
+ h+=card(520,60,260,128,'內溫動物',['鳥類、哺乳類','靠本身代謝作用產生的熱量','羽毛、毛髮、皮下脂肪防止散熱'],RED,t<.01||t>=13.9?1:.3+.7*sg(t,1,2))+card(520,204,260,128,'外溫動物',['兩生類、爬蟲類、大部分魚類','從外界環境吸收熱量','晒太陽升溫，躲陰涼處降溫'],BLU,t<.01||t>=13.9?1:.3+.7*sg(t,6,7));
+ return h;},
+points:['<b>內溫動物</b>：<b>鳥類和哺乳類</b>；利用本身<b>代謝作用</b>所產生的熱量來維持體溫。','內溫動物可用羽毛、毛髮及<b>皮下脂肪</b>防止熱量散失；體溫<b>不會</b>隨環境變化而改變。','<b>外溫動物</b>：<b>兩生類、爬蟲類和大部分的魚類</b>；從<b>外界環境</b>中吸收熱量來維持體溫。','外溫動物的體溫<b>會</b>隨環境變化而改變；例如蜥蜴、龜晒太陽增加體溫，蛙躲在石頭下避免體溫過高。'],
+rhyme:'鳥和哺乳是內溫，自己產熱；兩生、爬蟲、魚是外溫，靠環境。'});
+
+/* ---------- 4 呼吸作用 ---------- */
+const GE=[['魚','鰓'],['昆蟲','氣管'],['蛙、人','肺'],['蚯蚓、蛙','皮膚'],['植物','氣孔、皮孔、根']];
+S.push({unit:1,title:'呼吸作用和呼吸運動不一樣',dur:14,loop:false,svg:
+`${dot(400,120,62,'#fdf3d6',1,`stroke="${C.ink}" stroke-width="2.5"`)}${T(400,112,'細胞',{w:700,z:17})}${T(400,134,'呼吸作用',{z:13,f:C.E,w:700})}
+${T(400,222,'養分 ＋ 氧氣 → 二氧化碳 ＋ 水 ＋ 能量',{w:700,z:19})}
+${T(400,372,'呼吸作用：細胞利用氧氣分解養分，產生二氧化碳、水和能量的過程',{w:700,z:16})}${T(400,400,'呼吸運動：吸氣和呼氣的動作，和呼吸作用不同',{z:15})}${T(400,430,'呼吸構造的共同特徵：表面溼潤、表面積大、有大量可攜帶氣體的血液（或組織液）流過',{z:13,f:C.mut})}`,
+caps:[[0,'平常說的「呼吸」是吸氣、呼氣的動作，叫呼吸運動。但生物課說的「呼吸作用」是發生在細胞裡的事。'],[1,'養分和氧氣進入細胞。'],[4,'細胞利用氧氣把養分分解，產生二氧化碳和水，並釋放出能量。生物所需的能量主要就是這樣來的。'],[8,'呼吸作用需要的氧氣、產生的二氧化碳，要靠各種氣體交換的構造進出生物體。不同生物用的構造不一樣。']],
+tick(t){let h='';const a=sg(t,1,4),b=sg(t,4,7.5);
+ if(t<4||t<.01){h+=dot(lerp(150,372,a),lerp(96,112,a),12,ORG)+T(lerp(150,372,a),70+26*a,'養分',{z:13,w:700,o:1-a})+dot(lerp(150,372,a),lerp(150,132,a),10,BLU)+T(lerp(150,372,a),178-22*a,'氧氣',{z:13,w:700,o:1-a});}
+ if(t>=4){h+=dot(lerp(430,640,b),lerp(112,80,b),10,'#8a8f9c')+T(lerp(430,640,b),lerp(112,80,b)-16,'二氧化碳',{z:13,w:700,o:b})+dot(lerp(430,650,b),lerp(122,125,b),9,'#7cc4f5')+T(lerp(430,650,b)+16,lerp(122,125,b)+5,'水',{a:'start',z:13,w:700,o:b})+dot(lerp(430,640,b),lerp(132,170,b),13,'#f6c545',1,`stroke="${ORG}" stroke-width="2"`)+T(lerp(430,640,b),lerp(132,170,b)+30,'能量',{z:14,w:700,f:'#a05a00',o:b});}
+ GE.forEach(([w,s],i)=>{const o=t<.01||t>=13.9?1:sg(t,8+.8*i,8.5+.8*i);h+=RC(34+148*i,250,140,74,'#fff',`rx="12" stroke="${BLU}" stroke-width="1.5" opacity="${o}"`)+T(104+148*i,278,w,{z:14,f:C.mut,o})+T(104+148*i,306,s,{w:700,z:i===4?15:18,o});});
+ return h;},
+points:['生物所需要的能量主要來自<b>呼吸作用</b>。','呼吸作用是細胞利用<b>氧氣</b>分解<b>養分</b>，產生<b>二氧化碳、水及能量</b>的過程。','<b>呼吸運動</b>是呼氣和吸氣的動作，和呼吸作用不同。','氣體交換的構造：單細胞和構造簡單的小生物靠體表<b>擴散</b>；魚用<b>鰓</b>；昆蟲用<b>氣管</b>；蛙和人用<b>肺</b>；蚯蚓、山椒魚、蛙的<b>皮膚</b>也可以。','植物可利用葉的<b>氣孔</b>、莖的<b>皮孔</b>和根的表皮細胞進行氣體交換。','呼吸器官大多表面<b>溼潤</b>、<b>表面積</b>大，並有大量血液（或組織液）流過。'],
+rhyme:'養分加氧氣，變成二氧化碳、水和能量。'});
+
+/* ---------- 5 人體的呼吸系統 ---------- */
+const AW=[[150,58],[150,96],[150,128],[150,196],[108,232]],AWL=plen(AW);
+const AL=[['鼻','鼻毛濾出較大的灰塵',60],['咽','',96],['喉','',128],['氣管','纖毛向外擺動，排出異物',165],['支氣管','',215],['肺','由許多肺泡組成',270]];
+S.push({unit:1,title:'人體的呼吸系統與肺泡',dur:14,loop:false,svg:
+`<defs><linearGradient id="gAl" gradientUnits="userSpaceOnUse" x1="500" x2="740" y1="0" y2="0"><stop offset="0" stop-color="#6f86de"/><stop offset=".5" stop-color="#a070b8"/><stop offset="1" stop-color="#e2452f"/></linearGradient></defs>
+<ellipse cx="96" cy="272" rx="54" ry="72" fill="#f8c9c9" stroke="${C.ink}" stroke-width="2"/><ellipse cx="204" cy="272" rx="54" ry="72" fill="#f8c9c9" stroke="${C.ink}" stroke-width="2"/>
+${LN([[150,58],[150,196]],'#9fb6d6',16)}${LN([[150,196],[108,232]],'#9fb6d6',12)}${LN([[150,196],[192,232]],'#9fb6d6',12)}${dot(150,52,12,SK,1,`stroke="${C.ink}" stroke-width="2"`)}
+<line x1="462" y1="40" x2="462" y2="372" stroke="${C.line}" stroke-dasharray="5 6"/>${T(620,62,'放大看肺泡',{w:700,z:16})}
+<path d="M500 236Q620 344 740 236" fill="none" stroke="url(#gAl)" stroke-width="24" stroke-linecap="round"/>${dot(620,176,84,'#fdeaea',1,`stroke="${C.ink}" stroke-width="2.5"`)}${T(620,150,'肺泡',{w:700,z:17})}
+${T(498,300,'微血管',{a:'start',z:13,f:C.mut})}${T(500,216,'含氧少',{z:12,f:BLU})}${T(742,216,'含氧多',{z:12,f:RED})}
+${T(400,404,'氣體交換主要在肺泡進行：氧氣擴散進入血液，二氧化碳擴散進入肺泡',{w:700,z:16})}${T(400,432,'肺泡壁和微血管壁都很薄，氧氣和二氧化碳可以經由擴散作用交換',{z:14,f:C.mut})}`,
+caps:[[0,'吸進來的空氣，要經過一連串的管道才能到達肺。'],[1,'空氣由鼻進入，鼻毛先把較大的灰塵擋下來；再經過咽、喉，進入氣管。'],[4,'氣管分成左右兩條支氣管，通到肺。肺由許多小小的肺泡組成。'],[7,'放大看一個肺泡：它的外面布滿微血管。肺泡裡氧氣多，氧氣就擴散到血液裡（藍點）。'],[10,'血液裡二氧化碳多，二氧化碳就擴散到肺泡裡（灰點），再隨呼氣排出去。']],
+tick(t){const q=sg(t,1,6.5),st=q<=0?-1:q<.15?0:q<.3?1:q<.42?2:q<.7?3:q<.9?4:5;let h='';
+ if(q>0&&q<1){const[x,y]=along(AW,q*AWL);h+=dot(x,y,7,'#fff',1,`stroke="${BLU}" stroke-width="3"`);}
+ AL.forEach(([n,d,y],i)=>{const a=st===i||(t>=6.5&&i===5),s=st>=i||t<.01||t>=6.5;h+=`<line x1="${i===5?250:i===4?196:162}" y1="${y}" x2="286" y2="${y}" stroke="${C.mut}" stroke-dasharray="3 4" opacity="${s?1:.3}"/>`+T(292,y+5,n,{a:'start',w:700,z:a?18:15,f:a?C.E:s?C.ink:C.mut})+(d?T(292,y+23,d,{a:'start',z:11,f:C.mut,o:s?1:.4}):'');});
+ if(t>=7||t<.01)for(let k=0;k<4;k++){const g=(t*.3+k/4)%1;h+=dot(lerp(590,655,k/3)+6*Math.sin(g*6),lerp(200,286,g),5.5,BLU,1,'stroke="#fff" stroke-width="1.5"');}
+ if(t>=7||t<.01)h+=T(690,330,'氧氣 ↓ 進入血液',{a:'start',z:12,f:BLU,w:700});
+ if(t>=10||t<.01){for(let k=0;k<4;k++){const g=(t*.3+k/4+.3)%1;h+=dot(lerp(560,625,k/3)+6*Math.sin(g*6),lerp(280,190,g),5.5,'#8a8f9c',1,'stroke="#fff" stroke-width="1.5"');}h+=T(476,330,'二氧化碳 ↑ 進入肺泡',{a:'start',z:12,f:'#5a6475',w:700});}
+ return h;},
+points:['人體的呼吸系統包括<b>鼻、咽、喉、氣管、支氣管和肺</b>。','鼻腔中的<b>鼻毛</b>能濾出空氣中較大的灰塵；氣管壁上的<b>纖毛</b>向外擺動，使異物排出。','肺位於胸腔中，由許多<b>肺泡</b>組成；肺泡上面布滿<b>微血管</b>。','肺泡壁和微血管壁都很<b>薄</b>，氧氣和二氧化碳經由<b>擴散作用</b>進行交換。','氧氣由肺泡進入<b>血液</b>；二氧化碳由血液進入<b>肺泡</b>。'],
+rhyme:'鼻、咽、喉、氣管、支氣管、肺；肺泡換氣靠擴散。'});
+
+/* ---------- 6 呼吸運動 ---------- */
+const BRL=[['橫膈','下降','上升'],['肋骨','上舉','下降'],['胸腔','變大','變小'],['肺','變大','變小']];
+S.push({unit:1,title:'呼吸運動：吸氣與呼氣',dur:12,loop:true,svg:
+`${T(160,36,'人體的胸腔',{w:700,z:16})}${T(540,36,'呼吸運動模型',{w:700,z:16})}${T(200,330,'肺 ・ 肋骨 ・ 橫膈',{z:13,f:C.mut})}${T(600,330,'瓶內氣球＝肺　寶特瓶＝胸腔　底部氣球膜＝橫膈',{z:12,f:C.mut})}
+${T(400,376,'肺本身沒有肌肉，要靠胸腔的體積變化，才能吸氣和呼氣',{w:700,z:16})}${T(400,404,'吸氣：橫膈下降、肋骨上舉，胸腔變大，肺跟著變大，空氣流入',{z:14})}${T(400,430,'呼氣：橫膈上升、肋骨下降，胸腔變小，肺跟著縮小，氣體排出',{z:14})}`,
+caps:[[0,'左邊是胸腔，右邊是用寶特瓶和氣球做的模型。兩邊一起看。'],[0.5,'吸氣：橫膈往下降、肋骨往上舉，胸腔變大，肺也跟著變大，空氣就流進來。模型裡把底部的氣球膜往下拉，瓶內的氣球就鼓起來。'],[3,'呼氣：橫膈往上升、肋骨下降，胸腔變小，肺縮小，氣體被擠出去。模型裡氣球膜放回，氣球就消下去。'],[6,'再看一次。注意是胸腔先變大，空氣才流進來。']],
+tick(t){const k=.5-.5*Math.cos(2*PI*t/6),inh=(t%6)<3,w=62+9*k,top=96-7*k,dy=250+18*k,cy=dy-34*(1-k)-6;let h='';
+ h+=`<path d="M${200-w} ${top+24}Q${200-w} ${top} ${200-w+30} ${top}H${200+w-30}Q${200+w} ${top} ${200+w} ${top+24}V${n1(dy)}Q200 ${n1(cy)} ${200-w} ${n1(dy)}Z" fill="#fff8f0" stroke="${C.ink}" stroke-width="3"/>`;
+ for(let i=0;i<4;i++){const yy=top+34+i*34;h+=`<path d="M${200-w} ${n1(yy+8-8*k)}Q200 ${n1(yy-10-6*k)} ${200+w} ${n1(yy+8-8*k)}" fill="none" stroke="#b9b3a6" stroke-width="4"/>`;}
+ h+=`<ellipse cx="${n1(200-w*.45)}" cy="${n1(top+78)}" rx="${n1(19+7*k)}" ry="${n1(46+12*k)}" fill="#f8b9b9" stroke="${C.ink}" stroke-width="1.5"/><ellipse cx="${n1(200+w*.45)}" cy="${n1(top+78)}" rx="${n1(19+7*k)}" ry="${n1(46+12*k)}" fill="#f8b9b9" stroke="${C.ink}" stroke-width="1.5"/>`+LN([[200,top-28],[200,top+6]],'#9fb6d6',10)+`<path d="M${200-w} ${n1(dy)}Q200 ${n1(cy)} ${200+w} ${n1(dy)}" fill="none" stroke="${RED}" stroke-width="5"/>`;
+ h+=inh?AR(236,top-52,236,top-20,'B',4):AR(236,top-20,236,top-52,'K',4);
+ const my=262+34*k;h+=`<path d="M576 74V96L536 122V262H664V122L624 96V74Z" fill="#eef6fb" stroke="${C.ink}" stroke-width="3"/><ellipse cx="600" cy="${n1(150+10*k)}" rx="${n1(16+22*k)}" ry="${n1(26+24*k)}" fill="#f2a0a0" stroke="${C.ink}" stroke-width="1.5"/>`+LN([[600,74],[600,126]],'#f2a0a0',6)+`<path d="M536 262Q600 ${n1(my)} 664 262" fill="none" stroke="${RED}" stroke-width="5"/>`+LN([[600,(262+my)/2+2],[600,my+22]],C.mut,3);
+ h+=inh?AR(636,36,636,68,'B',4):AR(636,68,636,36,'K',4);
+ h+=T(400,96,inh?'吸氣':'呼氣',{w:700,z:28,f:inh?BLU:C.mut});BRL.forEach(([n,a,b],i)=>{h+=T(388,140+34*i,n,{a:'end',z:15})+T(400,140+34*i,inh?a:b,{a:'start',w:700,z:17,f:inh?BLU:C.ink});});
+ return h;},
+points:['肺位於<b>胸腔</b>中；胸腔是由肋骨和<b>橫膈</b>等構成的密閉空間。','肺本身沒有<b>肌肉</b>，無法自行收縮、舒張，要靠胸腔的體積變化才能吸氣和呼氣。','<b>吸氣</b>：橫膈<b>下降</b>、肋骨<b>上舉</b>，胸腔<b>變大</b>，肺變大，空氣流入。','<b>呼氣</b>：橫膈<b>上升</b>、肋骨<b>下降</b>，胸腔<b>變小</b>，肺縮小，氣體排出。','呼吸運動模型：寶特瓶相當於<b>胸腔</b>，瓶內氣球相當於<b>肺</b>，底部氣球膜相當於<b>橫膈</b>。'],
+rhyme:'吸氣：膈降、肋舉、胸腔大；呼氣：膈升、肋降、胸腔小。'});
+
+/* ---------- 7 呼出的氣體與呼吸的調節 ---------- */
+S.push({unit:1,title:'呼出的氣體，以及呼吸快慢的調節',dur:15,loop:false,svg:panels+
+`${T(135,346,'氯化亞鈷試紙',{w:700,z:18})}${T(135,372,'乾燥時藍色，遇水變粉紅色',{z:14})}${T(135,394,'呼出的氣體含有水',{z:14,f:GRN,w:700})}
+${T(400,346,'澄清石灰水',{w:700,z:18})}${T(400,372,'遇二氧化碳產生白色沉澱，變混濁',{z:13})}${T(400,394,'呼出的氣體含有二氧化碳',{z:14,f:GRN,w:700})}
+${T(665,346,'運動時呼吸變快',{w:700,z:18})}${T(665,372,'血液中二氧化碳增加',{z:14})}${T(665,394,'刺激腦幹的呼吸中樞',{z:14,f:C.E,w:700})}
+${T(400,434,'已萌芽的綠豆也能讓石灰水變混濁：植物也會進行呼吸作用。平靜時人每分鐘呼吸約 15～18 次',{z:13,f:C.mut})}`,
+caps:[[0,'呼吸作用會產生二氧化碳和水。怎麼知道我們呼出來的氣體裡真的有這兩樣東西？'],[1,'對著乾燥的氯化亞鈷試紙呼氣：試紙由藍色變成粉紅色，表示有水。'],[5,'對著澄清石灰水吹氣：石灰水變混濁，表示有二氧化碳。'],[10,'激烈運動時，身體產生更多二氧化碳。血液中二氧化碳濃度一增加，就會刺激腦幹裡的呼吸中樞，讓呼吸變快，把二氧化碳排出去。']],
+tick(t){const a=t<.01||t>=15?-1:Math.floor(t/5),op=i=>a<0||a===i?1:.4,tt=i=>t>=15?5:a===i?t-5*i:a>i?5:0;let h='';
+ {const g=sg(tt(0),1.2,3.6),c=`rgb(${Math.round(lerp(74,240,g))},${Math.round(lerp(144,150,g))},${Math.round(lerp(217,180,g))})`;h+=`<g opacity="${op(0)}">`+RC(95,130,80,120,c,`rx="4" stroke="${C.ink}" stroke-width="2"`)+T(135,280,g<.3?'藍色（乾燥）':g<1?'變色中…':'粉紅色（有水）',{z:14,w:700})+(tt(0)>.6&&g<1?[0,1,2].map(k=>`<path d="M${50+((tt(0)*40+k*14)%40)} ${150+k*30}q8 -6 16 0t16 0" fill="none" stroke="#9aa3b5" stroke-width="2.5"/>`).join('')+T(60,120,'呼氣',{z:12,f:C.mut}):'')+'</g>';}
+ {const g=sg(tt(1),1.2,4),c=`rgb(${Math.round(lerp(214,245,g))},${Math.round(lerp(236,245,g))},${Math.round(lerp(250,240,g))})`;h+=`<g opacity="${op(1)}"><path d="M372 90V250A28 28 0 0 0 428 250V90" fill="none" stroke="${C.ink}" stroke-width="3"/>`+`<path d="M374 160V250A26 26 0 0 0 426 250V160Z" fill="${c}"/>`+LN([[400,70],[400,240]],'#9aa3b5',5);
+  if(tt(1)>.8&&g<1)for(let k=0;k<4;k++){const q=(tt(1)*1.2+k/4)%1;h+=dot(392+k*5,240-70*q,3.5,'#fff',1,'stroke="#8a8f9c"');}
+  if(g>.3)for(let k=0;k<14;k++)h+=dot(380+rnd[k]*40,180+rnd[k+20]*80,2.2,'#fff',g);
+  h+=T(400,300,g<.3?'澄清':g<1?'吹氣中…':'變混濁（有二氧化碳）',{z:14,w:700})+'</g>';}
+ {const e=sg(tt(2),1,3.6),rate=Math.round(16+16*e);h+=`<g opacity="${op(2)}">`+T(600,104,'血液中的二氧化碳',{z:12,f:C.mut})+RC(575,112,50,130,'#fff',`stroke="${C.ink}" stroke-width="2"`)+RC(577,240-40-86*e,46,40+86*e,'#8a8f9c')+AR(636,180,676,180,'K',3)+T(730,150,'每分鐘呼吸',{z:12,f:C.mut})+T(730,196,rate+' 次',{w:700,z:26,f:e>.5?RED:C.ink})+T(730,224,e>.5?'變快':'平靜',{z:13,w:700})+T(665,290,e>.2?'腦幹的呼吸中樞收到訊號':'',{z:13,f:C.E,w:700})+'</g>';}
+ return h;},
+points:['<b>氯化亞鈷試紙</b>乾燥時呈<b>藍</b>色，遇水變<b>粉紅</b>色，可用來檢測<b>水</b>。','<b>澄清石灰水</b>遇到二氧化碳會產生白色沉澱而變<b>混濁</b>，可用來檢測<b>二氧化碳</b>。','人呼出的氣體和已萌芽綠豆產生的氣體，都含有<b>二氧化碳</b>。','平靜狀態下，人一分鐘的呼吸次數約為 <b>15～18</b> 次。','激烈運動時，血液中<b>二氧化碳</b>濃度增加，刺激<b>腦幹</b>中的呼吸中樞，使呼吸變<b>快</b>，以維持體內氣體恆定。'],
+rhyme:'試紙遇水藍變粉紅，石灰水遇二氧化碳變混濁。'});
+
+/* ---------- 8 血糖的恆定 ---------- */
+S.push({unit:2,title:'血糖的恆定',dur:15,loop:false,svg:
+`${RC(60,150,680,52,'#f8c9c9','rx="26"')}${T(74,142,'血液',{a:'start',z:13,f:C.mut})}<ellipse cx="130" cy="84" rx="70" ry="28" fill="#f2d28a" stroke="${C.ink}" stroke-width="2"/>${T(130,90,'胰臟（胰島）',{w:700,z:14})}
+${dot(300,286,44,'#fdf3d6',1,`stroke="${C.ink}" stroke-width="2"`)}${T(300,282,'細胞',{w:700,z:15})}${T(300,302,'呼吸作用',{z:11,f:C.mut})}
+<path d="M470 250Q560 226 660 250Q676 310 600 324Q500 330 470 250Z" fill="#c98a6a" stroke="${C.ink}" stroke-width="2"/>${T(560,270,'肝臟',{w:700,z:15,f:'#fff'})}
+${T(400,388,'胰島素：讓葡萄糖進入細胞利用，或在肝臟、肌肉合成肝糖儲存，使血糖下降',{w:700,z:15})}${T(400,414,'升糖素：讓肝臟的肝糖分解成葡萄糖，釋放回血液，使血糖上升',{w:700,z:15})}${T(400,440,'遇到緊急狀況或運動時，腎上腺素也能使肝糖分解，提高血糖',{z:13,f:C.mut})}`,
+caps:[[0,'血液中的葡萄糖叫血糖，是細胞進行呼吸作用的主要原料。橘色小球代表葡萄糖。'],[1,'吃飽後，食物消化吸收，血糖濃度上升。'],[2.5,'胰島分泌胰島素（藍色）。葡萄糖一部分進入細胞被利用，一部分進到肝臟合成肝糖存起來。血糖降回正常。'],[7.5,'過了很久沒吃東西，血糖偏低，人會覺得餓。'],[9.5,'這時胰島改分泌升糖素（橘色箭頭）。肝臟把肝糖分解成葡萄糖，放回血液。血糖升回正常。']],
+tick(t){let h='',n=0;const ins=sg(t,2.5,6.5),low=sg(t,7.5,9),glu=sg(t,9.5,13);
+ for(let k=0;k<14;k++){const x=90+k*48,y=176+(k%2?8:-8);
+  if(k<6){const gone=k>=3?low:0;if(gone<1){h+=dot(x,y,8,ORG,1-gone);n+=1-gone;}}
+  else{const ap=t<.01?0:sg(t,1+.15*(k-6),1.4+.15*(k-6)),mv=cl(ins*1.4-(k-6)*.05),toCell=k<10,tx=toCell?290+(k-6)*7:520+(k-10)*30,ty=toCell?286:298;
+   if(ap>0&&mv<1){h+=dot(lerp(x,tx,mv),lerp(y,ty,mv),8,ORG,ap);n+=ap*(1-mv);}
+   if(!toCell&&mv>=1){const back=cl(glu*1.3-(k-10)*.08);if(back<=0)h+=RC(tx-10,ty-8,20,16,'#7a4a2a','rx="3" stroke="#fff"');else{h+=dot(lerp(tx,x,back),lerp(ty,y,back),8,ORG);n+=back;}}}}
+ if(t>=2.5&&t<7)h+=AR(170,104,230,144,'B',4)+T(240,118,'胰島素',{a:'start',w:700,z:16,f:BLU});
+ if(t>=9.5&&t<13.5)h+=`<line x1="196" y1="96" x2="470" y2="250" stroke="${ORG}" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#ahK)"/>`+T(250,112,'升糖素',{a:'start',w:700,z:16,f:ORG});
+ if(t>=3.5)h+=T(600,346,'肝糖（儲存）',{z:12,f:C.mut});
+ const st=n>8?'血糖偏高':n<4.5?'血糖偏低，覺得餓':'血糖正常';h+=T(560,84,st,{w:700,z:20,f:n>8?RED:n<4.5?BLU:GRN})+RC(460,98,200,12,'#e9edf5','rx="6"')+RC(520,98,60,12,'#bfe6cf')+dot(460+200*cl(n/14),104,8,C.ink);
+ return h;},
+points:['血液中的葡萄糖稱為<b>血糖</b>；來源是食物消化吸收的葡萄糖，以及肝臟儲存的<b>肝糖</b>分解。','血糖是細胞行<b>呼吸作用</b>的主要原料；過低可能昏迷，過高可能引發糖尿病。','進食後血糖上升，<b>胰島素</b>分泌增加：使葡萄糖進入細胞被利用，或進入<b>肝臟、肌肉</b>轉變成<b>肝糖</b>儲存，血糖下降。','血糖過低時會感到<b>飢餓</b>；<b>升糖素</b>促使肝臟內的肝糖<b>分解</b>成葡萄糖，血糖上升。','緊急狀況或運動時，<b>腎上腺素</b>也能使肝糖分解，<b>提高</b>血糖濃度。'],
+rhyme:'胰島素把糖存成肝糖，升糖素把肝糖變回糖。'});
+
+/* ---------- 9 含氮廢物 ---------- */
+const NW=[['氨','水中的單細胞生物、大多數魚類','直接以擴散作用排出','毒性最大'],['尿素','哺乳類','肝臟把氨轉變成尿素','腎臟形成尿液排出'],['尿酸','昆蟲、鳥類','把氨轉變成尿酸','混在糞便中排出']];
+S.push({unit:3,title:'排泄作用與含氮廢物',dur:14,loop:false,svg:
+`<defs><linearGradient id="gTx" x1="0" x2="1"><stop offset="0" stop-color="#d43d3d"/><stop offset="1" stop-color="#f7d9d9"/></linearGradient></defs>
+${T(400,44,'蛋白質代謝後產生有毒的氨，必須排除或先轉變成毒性較小的物質',{z:15})}${RC(60,326,680,14,'url(#gTx)','rx="7"')}${T(60,360,'毒性大',{a:'start',w:700,z:14,f:RED})}${T(740,360,'毒性小',{a:'end',w:700,z:14,f:C.mut})}
+${T(400,400,'排泄作用：生物排除代謝廢物（二氧化碳、氨、水等）的過程',{w:700,z:16})}${T(400,428,'氨、尿素、尿酸都是含氮廢物；毒性：氨 ＞ 尿素 ＞ 尿酸',{z:15})}`,
+caps:[[0,'細胞代謝除了產生能量，也會產生廢物。把代謝廢物排出體外，叫排泄作用。'],[1,'蛋白質代謝後會產生氨。氨的毒性很強，要趕快處理。住在水裡的單細胞生物和大多數的魚，直接靠擴散作用把氨排到水裡。'],[5,'哺乳類先在肝臟把氨變成毒性較小的尿素，再由腎臟做成尿液排出。'],[9,'昆蟲和鳥類則把氨變成毒性更小的尿酸，混在糞便裡排出。']],
+tick(t){const a=t<.01||t>=13.5?-1:t<5?0:t<9?1:2;let h='';
+ NW.forEach(([n,who,l1,l2],i)=>{const x=40+250*i,act=a<0||a===i;h+=`<g opacity="${act?1:.4}">`+RC(x,66,220,236,'#fff',`rx="14" stroke="${act&&a>=0?C.E:'#d5d9e2'}" stroke-width="${act&&a>=0?3:1.5}"`);
+  if(i===0)h+=`<ellipse cx="${x+100}" cy="118" rx="34" ry="16" fill="#7cc4f5" stroke="${C.ink}" stroke-width="1.5"/>`+poly([[x+134,118],[x+156,104],[x+156,132]],'#7cc4f5',`stroke="${C.ink}" stroke-width="1.5"`)+dot(x+80,114,2.5,C.ink)+(a===0?[0,1,2].map(k=>dot(x+70+k*26,140+24*((t*.6+k/3)%1),3,RED,1-((t*.6+k/3)%1))).join(''):'');
+  if(i===1)h+=dot(x+110,100,13,SK,1,`stroke="${C.ink}" stroke-width="1.5"`)+RC(x+96,114,28,36,SK,`rx="10" stroke="${C.ink}" stroke-width="1.5"`);
+  if(i===2)h+=`<ellipse cx="${x+106}" cy="124" rx="26" ry="18" fill="#e0b060" stroke="${C.ink}" stroke-width="1.5"/>`+dot(x+136,106,11,'#e0b060',1,`stroke="${C.ink}" stroke-width="1.5"`)+poly([[x+146,104],[x+160,108],[x+146,112]],ORG)+dot(x+139,104,2,C.ink);
+  h+=T(x+110,196,n,{w:700,z:26,f:i===0?RED:i===1?ORG:C.mut})+T(x+110,226,who,{z:12,w:700})+T(x+110,254,l1,{z:13})+T(x+110,278,l2,{z:13})+'</g>';
+  if(i<2)h+=`<path d="M${x+224} 184H${x+244}" stroke="${C.mut}" stroke-width="3" marker-end="url(#ahK)"/>`;});
+ return h;},
+points:['生物排除代謝廢物的過程，稱為<b>排泄作用</b>。','<b>氨</b>是蛋白質代謝後產生的有毒廢物；水中的單細胞生物與大多數魚類直接靠<b>擴散作用</b>排出。','哺乳類在<b>肝臟</b>中將氨轉變成毒性較小的<b>尿素</b>，再由腎臟形成<b>尿液</b>排出。','昆蟲或鳥類將氨轉變成毒性更小的<b>尿酸</b>，混在<b>糞便</b>中排出。','氨、尿素、尿酸都是<b>含氮廢物</b>；毒性：<b>氨 ＞ 尿素 ＞ 尿酸</b>。'],
+rhyme:'魚排氨，人排尿素，鳥和昆蟲排尿酸；毒性越來越小。'});
+
+/* ---------- 10 泌尿系統 ---------- */
+const UR=[['腎臟','過濾血液，形成尿液'],['輸尿管','輸送尿液'],['膀胱','儲存尿液'],['尿道','尿液經此排出體外']];
+S.push({unit:3,title:'人體的泌尿系統',dur:14,loop:false,svg:
+`${LN([[190,50],[190,120],[140,128]],RED,5)}${LN([[190,120],[250,128]],RED,5)}${LN([[150,170],[195,286]],'#e6c64a',6)}${LN([[240,170],[205,286]],'#e6c64a',6)}${LN([[200,326],[200,366]],'#e6c64a',6)}
+<ellipse cx="130" cy="140" rx="26" ry="40" fill="#b5443a" stroke="${C.ink}" stroke-width="2"/><ellipse cx="260" cy="140" rx="26" ry="40" fill="#b5443a" stroke="${C.ink}" stroke-width="2"/>${T(190,42,'血液由動脈流入',{z:12,f:RED})}
+${RC(350,244,420,104,'#fff','rx="12" stroke="#d5d9e2"')}${T(560,268,'人體的三種排泄器官',{w:700,z:15})}${T(560,292,'肺：排出二氧化碳、水',{z:13})}${T(560,312,'皮膚（汗腺）：排出水、少量尿素',{z:13})}${T(560,332,'腎臟：排出多餘的水分和尿素',{z:13})}
+${T(400,404,'腎臟過濾血液：有用的物質再吸收回血液；尿素和多餘的水分、鹽類形成尿液',{w:700,z:15})}${T(400,432,'糞便由肛門排出叫「排遺」，不是排泄作用',{z:14,f:C.mut})}`,
+caps:[[0,'人體靠泌尿系統把尿素排掉。它由腎臟、輸尿管、膀胱和尿道組成。'],[1,'血液流進腎臟。腎臟像過濾器：有用的東西吸收回血液，尿素和多餘的水分、鹽類變成尿液。'],[4.5,'尿液沿著輸尿管往下流。'],[7,'尿液先存在膀胱裡。'],[11,'存到一定的量，有了尿意，膀胱收縮，尿液經過尿道排出體外。']],
+tick(t){const st=t<1?-1:t<4.5?0:t<7?1:t<11?2:3,fill=t<11?sg(t,5.5,11):1-sg(t,11,13);let h='';
+ if(t>=1)for(let k=0;k<4;k++){const q=(t*.5+k/4)%1;h+=dot(...along([[190,50],[190,120],[k%2?140:250,128]],q*150),4,'#fff',1,`stroke="${RED}" stroke-width="2"`);}
+ if(t>=4)for(let k=0;k<4;k++){const q=(t*.4+k/4)%1;h+=dot(lerp(k%2?150:240,k%2?195:205,q),lerp(170,286,q),4,'#f2b705');}
+ h+=`<ellipse cx="200" cy="306" rx="42" ry="34" fill="#fff8d6" stroke="${C.ink}" stroke-width="2"/>`+(fill>.02?`<ellipse cx="200" cy="${n1(338-30*fill)}" rx="${n1(38*Math.min(1,.5+fill*.6))}" ry="${n1(30*fill)}" fill="#f2c94c" opacity=".85"/>`:'');
+ if(t>=11&&t<13.2)for(let k=0;k<3;k++){const q=(t*1.2+k/3)%1;h+=dot(200,346+34*q,4,'#f2b705');}
+ UR.forEach(([n,d],i)=>{const a=st===i,s=st>=i||t<.01,y=62+44*i;h+=RC(350,y,420,38,a?C.E:'#fff',`rx="10" stroke="${a||s?C.E:'#d5d9e2'}" stroke-width="1.5"`)+T(366,y+25,n,{a:'start',w:700,z:16,f:a?'#fff':s?C.ink:C.mut})+T(756,y+25,d,{a:'end',z:14,f:a?'#fff':s?C.ink:C.mut});});
+ h+=`<line x1="290" y1="140" x2="346" y2="81" stroke="${C.mut}" stroke-dasharray="3 4"/><line x1="232" y1="230" x2="346" y2="125" stroke="${C.mut}" stroke-dasharray="3 4"/><line x1="244" y1="306" x2="346" y2="169" stroke="${C.mut}" stroke-dasharray="3 4"/><line x1="206" y1="356" x2="346" y2="213" stroke="${C.mut}" stroke-dasharray="3 4"/>`;
+ return h;},
+points:['人體的<b>肺、皮膚、腎臟</b>都是排泄器官：肺排出二氧化碳和水；皮膚的汗腺排出少量尿素和水；腎臟排出多餘的水分和尿素。','泌尿系統包括<b>腎臟、輸尿管、膀胱和尿道</b>。','<b>腎臟</b>左右各一，位於腹腔背側、脊柱兩旁；可<b>過濾血液</b>，把有用的物質<b>再吸收</b>回血液。','被濾出的尿素與多餘的水分和鹽類形成<b>尿液</b>；輸尿管<b>輸送</b>尿液，膀胱<b>儲存</b>尿液，尿道把尿液<b>排出</b>體外。','糞便由肛門排出稱為<b>排遺</b>，<b>不是</b>排泄作用。'],
+rhyme:'腎臟製尿、輸尿管送、膀胱存、尿道排。'});
+
+/* ---------- 11 水分的恆定 ---------- */
+S.push({unit:3,title:'水分的恆定',dur:14,loop:false,svg:
+`${RC(330,70,140,230,'#fff',`rx="10" stroke="${C.ink}" stroke-width="3"`)}${RC(332,166,136,34,'#dff3e6')}${T(322,188,'正常範圍',{a:'end',z:12,f:GRN})}${T(400,58,'體內的水分',{w:700,z:15})}
+${T(400,376,'水分太少：感到口渴而喝水，腎臟也形成較少的尿液',{w:700,z:16})}${T(400,404,'水分太多：腎臟濾出多餘的水分，形成尿液排出體外',{w:700,z:16})}${T(400,434,'昆蟲的外骨骼、爬蟲類的鱗片和骨板、人的皮膚角質，植物的角質層和樹皮，都能防止水分散失',{z:13,f:C.mut})}`,
+caps:[[0,'體內的水分也要維持在一定的範圍。腎臟是最重要的調節者。'],[1,'流了很多汗，體內的水分變少了。'],[3,'腦發出指令，讓人覺得口渴，想喝水；同時腎臟減少尿液的量，留住水分。水分回到正常。'],[7,'一口氣喝了很多水，體內水分太多。'],[9.5,'血液流過腎臟時，多餘的水分被濾出來，形成比較多的尿液排掉。水分又回到正常。']],
+tick(t){const L=t<1?.5:t<3?lerp(.5,.26,sm(sg(t,1,3))):t<6.5?lerp(.26,.5,sm(sg(t,3.6,6.2))):t<7?.5:t<9?lerp(.5,.82,sm(sg(t,7,9))):lerp(.82,.5,sm(sg(t,9.6,13))),y=298-226*L;
+ let h=RC(332,y,136,298-y,'#4a90d9','opacity=".75"')+RC(332,166,136,34,'#dff3e6','opacity=".45"')+T(400,330,L<.4?'水分太少':L>.6?'水分太多':'水分正常',{w:700,z:18,f:L<.4?ORG:L>.6?BLU:GRN});
+ const lo=t>=3&&t<6.6,hi=t>=9.5&&t<13.2;
+ h+=`<g opacity="${t<.01||lo?1:.3}">`+dot(170,120,40,SK,1,`stroke="${C.ink}" stroke-width="2"`)+`<ellipse cx="170" cy="110" rx="27" ry="19" fill="#f3a6b8"/>`+T(170,186,'腦：覺得口渴',{w:700,z:15})+(lo?T(230,90,'口渴！',{a:'start',w:700,z:18,f:ORG})+RC(232,216,34,44,'#cfe6f7',`rx="4" stroke="${C.ink}" stroke-width="2"`)+AR(270,240,322,240,'B',4)+T(250,280,'喝水',{z:13,w:700}):'')+'</g>';
+ h+=`<g opacity="${t<.01||lo||hi?1:.3}"><ellipse cx="640" cy="130" rx="30" ry="44" fill="#b5443a" stroke="${C.ink}" stroke-width="2"/>`+T(640,198,'腎臟',{w:700,z:15})+T(640,222,lo?'形成較少的尿液':hi?'濾出多餘水分，尿液較多':'',{z:13,w:700,f:lo?ORG:BLU});
+ const nd=hi?5:lo?1:0;for(let k=0;k<nd;k++){const q=(t*.7+k/nd)%1;h+=dot(620+k*10,240+50*q,4.5,'#f2b705',1-q*.5);}
+ if(hi)h+=AR(476,200,596,150,'B',4);
+ h+='</g>';return h;},
+points:['水分太少時：腦內發出指令產生<b>口渴</b>的感覺，藉喝水增加水分；腎臟也形成<b>較少</b>的尿液。','水分過多時：血液流經腎臟，多餘的水分被<b>濾出</b>，形成尿液排出體外。','陸生動物靠體表構造防止水分散失：昆蟲的<b>外骨骼</b>、爬蟲類的<b>骨板或鱗片</b>、人類皮膚的<b>角質</b>。','植物的水分主要來自<b>根</b>的吸收，大部分從<b>氣孔</b>蒸散；夜晚氣孔關閉，水分過多時由葉的邊緣或尖端排出。','陸生植物的<b>角質層</b>、<b>樹皮</b>也可防止水分散失。'],
+rhyme:'水少口渴尿也少，水多尿就多。'});
+
+/* ---------- 12 給你的一段話 ---------- */
+const MSG=[['恆定，不是一動也不動','在一個範圍裡上上下下，本來就是正常的。',GRN],['跑完會喘，休息就恢復','累了就停一下。身體知道怎麼把你調回來。',BLU],['血糖低了，肝糖會出來幫忙','平常一點一點存起來的，需要時都用得上。',ORG],['內溫動物自己產生熱','外面再冷，也可以靠自己維持溫度。',RED]];
+const WV=u=>22*Math.sin(u*11)+13*Math.sin(u*23+1)+30*Math.exp(-(((u-.33)/.05)**2))-34*Math.exp(-(((u-.7)/.05)**2));
+S.push({unit:4,title:'給你的一段話',dur:16,loop:false,svg:
+`${RC(450,150,330,90,'#dff3e6','rx="8"')}${T(772,170,'你的正常範圍',{a:'end',z:12,f:GRN})}<path d="M450 330V60" stroke="${C.ink}" stroke-width="2" marker-end="url(#ahK)"/><path d="M450 330H782" stroke="${C.ink}" stroke-width="2" marker-end="url(#ahK)"/>${T(615,372,'偶爾跑出去，又會回來',{z:14,f:C.mut})}`,
+caps:[[0,'這一章學的恆定性，也可以拿來看自己的學習和心情。'],[1,'體溫、血糖、水分，沒有一樣是固定不動的。'],[5,'呼吸和脈搏升高之後，會自己降回來。'],[9,'肝臟平常把葡萄糖存成肝糖，就是為了這種時候。'],[13,'北極熊不靠天氣，靠的是自己代謝產生的熱。'],[15,'有高有低很正常，你有能力把自己調回來。加油！']],
+tick(t){const u=sg(t,.5,14.5);let d='M450 195';const N=Math.round(u*140);for(let k=1;k<=N;k++){const v=k/140;d+='L'+n1(450+320*v)+' '+n1(195-WV(v));}
+ let h=`<path d="${d}" fill="none" stroke="${RED}" stroke-width="3.5" stroke-linejoin="round"/>`+dot(450+320*u,195-WV(u),7,RED,1,'stroke="#fff" stroke-width="2"');
+ if(u>.36)h+=AR(450+320*.33,195-WV(.33)-22,450+320*.33,152,'B',3)+T(450+320*.33,195-WV(.33)-30,'調回來',{z:12,f:BLU,w:700});
+ if(u>.73)h+=AR(450+320*.7,195-WV(.7)+22,450+320*.7,238,'B',3)+T(450+320*.7,195-WV(.7)+40,'調回來',{z:12,f:BLU,w:700});
+ MSG.forEach(([ti,l,c],i)=>{const o=t>=15.9?1:sg(t,1+4*i,1.8+4*i),yy=64+88*i;h+=`<g opacity="${n1(o*100)/100}">`+RC(20,yy-22,5,56,c)+T(36,yy,ti,{a:'start',w:700,z:18,f:c})+T(36,yy+27,l,{a:'start',z:14})+'</g>';});
+ h+=T(215,426,'有高有低很正常，你有能力把自己調回來。加油！',{w:700,z:16,o:t>=15.9?1:sg(t,15,15.6)});
+ return h;},
+points:['<b>恆定性</b>不是固定不變，而是維持在一定的範圍。成績、心情有高有低，本來就是正常的。','運動後呼吸和脈搏加快，<b>休息</b>後就恢復。累了就停一下，身體知道怎麼把你調回來。','血糖低的時候，<b>肝糖</b>會分解出來幫忙。平常一點一點存起來的，需要時都用得上。','<b>內溫動物</b>靠自己代謝產生的熱維持體溫。外面再冷，也可以靠自己維持溫度。','<b>排泄作用</b>把代謝廢物排出去，身體才健康。不好的情緒，也要找個出口放掉。'],
+rhyme:'有高有低是正常；累了休息，會回來的。'});
+</script>
+
+<script>
+/* ---------- 播放器 ---------- */
+(function(){
+const $=id=>document.getElementById(id);
+const stat=$('stat'),dyn=$('dyn'),cap=$('cap'),play=$('play'),seek=$('seek'),next=$('next'),prev=$('prev'),notes=$('notes');
+let i=0,t=0,playing=false,last=0,reciting=false;const seen=new Set();
+try{const v=parseInt(localStorage.getItem('homeostasis-stage'),10);if(v>=0&&v<S.length)i=v;}catch(e){}
+
+S.forEach((s,k)=>{
+  if(k>0&&s.unit!==S[k-1].unit){const g=document.createElement('li');g.className='gap';g.setAttribute('aria-hidden','true');$('steps').appendChild(g);}
+  const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=k+1;b.title=s.title;b.setAttribute('aria-label','階段 '+(k+1)+'：'+s.title);
+  b.addEventListener('click',()=>go(k));li.appendChild(b);$('steps').appendChild(li);s.btn=b;});
+UNITS.forEach((u,k)=>{const b=document.createElement('button');b.type='button';b.textContent=u;b.addEventListener('click',()=>go(S.findIndex(s=>s.unit===k)));$('units').appendChild(b);});
+
+function local(){const s=S[i];return s.loop?t%s.dur:Math.min(t,s.dur);}
+function draw(){const s=S[i],lt=local();dyn.innerHTML=s.tick(lt);
+  let c=s.caps[0][1];for(const[a,txt]of s.caps)if(lt>=a)c=txt;if(cap.textContent!==c)cap.textContent=c;
+  seek.value=Math.round(lt/s.dur*1000);}
+function ui(){const s=S[i],end=!s.loop&&t>=s.dur;
+  play.textContent=playing?'⏸ 暫停':end?'↺ 再看一次':t>0?'▶ 繼續':'▶ 開始';
+  next.classList.toggle('ready',seen.has(i)&&i<S.length-1);next.disabled=i===S.length-1;prev.disabled=i===0;
+  S.forEach((x,k)=>{x.btn.classList.toggle('seen',seen.has(k));x.btn.setAttribute('aria-current',k===i?'true':'false');});
+  [...$('units').children].forEach((b,k)=>b.setAttribute('aria-current',k===s.unit?'true':'false'));
+  $('hint').textContent=reciting?'點一下空格就能看答案。先在心裡說出答案，再點開核對。':seen.has(i)?(i<S.length-1?'看完了。試著不看筆記說一次重點，再按「下一階段」。':'全部看完了。開啟背誦模式，從第 1 階段再檢查一次自己。'):'按「開始」看動畫，隨時可以暫停或拖動進度條重看。';}
+function go(k){i=cl(k,0,S.length-1);t=0;playing=false;const s=S[i];
+  stat.innerHTML=s.svg;$('num').textContent=UNITS[s.unit]+'・階段 '+(i+1)+'／'+S.length;$('title').textContent=s.title;
+  $('points').innerHTML=s.points.map(p=>'<li>'+p.replace(/<b>/g,'<b class="k" tabindex="0">')+'</li>').join('');$('rhyme').textContent=s.rhyme;
+  try{localStorage.setItem('homeostasis-stage',i);}catch(e){}
+  draw();ui();}
+function frame(now){if(!playing)return;t+=Math.min(.1,(now-last)/1000);last=now;const s=S[i];
+  if(t>=s.dur&&!seen.has(i)){seen.add(i);ui();}
+  if(!s.loop&&t>=s.dur){t=s.dur;playing=false;ui();}
+  draw();if(playing)requestAnimationFrame(frame);}
+function toggle(){const s=S[i];if(playing){playing=false;}else{if(!s.loop&&t>=s.dur)t=0;playing=true;last=performance.now();requestAnimationFrame(frame);}ui();}
+
+play.addEventListener('click',toggle);
+$('replay').addEventListener('click',()=>{t=0;draw();if(!playing)toggle();});
+seek.addEventListener('input',()=>{playing=false;t=seek.value/1000*S[i].dur;draw();ui();});
+next.addEventListener('click',()=>go(i+1));prev.addEventListener('click',()=>go(i-1));
+$('recite').addEventListener('click',e=>{reciting=!reciting;notes.classList.toggle('reciting',reciting);e.currentTarget.setAttribute('aria-pressed',reciting);e.currentTarget.textContent=reciting?'顯示全部關鍵字':'背誦模式：遮住關鍵字';notes.querySelectorAll('.k.open').forEach(k=>k.classList.remove('open'));ui();});
+$('points').addEventListener('click',e=>{const k=e.target.closest('.k');if(k&&reciting)k.classList.toggle('open');});
+$('points').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('k')&&reciting){e.preventDefault();e.target.classList.toggle('open');}});
+document.addEventListener('keydown',e=>{if(e.target.closest('button,input,.k'))return;if(e.key===' '){e.preventDefault();toggle();}else if(e.key==='ArrowRight')go(i+1);else if(e.key==='ArrowLeft')go(i-1);});
+go(i);
+})();
+</script>
+</body>
+</html>
